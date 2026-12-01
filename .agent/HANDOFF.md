@@ -2,30 +2,26 @@
 
 Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `SessionStart` in file này vào đầu phiên. Cập nhật lần cuối: 2026-12-01.
 
-## Đang ở đâu
+## Người C — Nhánh chung TaskC-An
 
-Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh** (35 test qua, jar chạy, mã thoát đúng). Mọi lệnh cần module của B–E vẫn dừng ở mã 3 vì B–E chưa có code. Số liệu và bằng chứng: `PROGRESS.md`; từng việc: `TASKS.md`.
+`TaskC-An` đã gộp pipeline (C-01), ZeroR (C-02) và J48 (C-03). Harness qua 41 test cùng các lượt chạy fixture từ jar. Tách các feature tiếp theo của C từ nhánh này.
+
+Khi có `train.arff` thật của B và `Evaluator` của D, tiếp tục EXP-02/03/06, kiểm tra rò rỉ cùng B và bàn giao cấu hình J48 được chọn để D chạy đánh giá cuối. Xem bằng chứng ở `PROGRESS.md` và trạng thái ở `TASKS.md`.
+
+## Bàn giao Task A
+
+Khung CLI, cấu hình, IO và đóng gói của A đã xác minh ở commit nền. Trên `TaskC-An`, J48 chạy được qua `train` và `predict`. Lệnh `run` còn chờ `Evaluator`, `profile` chờ module của B và `mine` chờ module của E.
 
 ## Làm gì tiếp (theo thứ tự)
 
 1. Chờ B–E. Khi có code của ai đó trong `src/main/java/ari/...`: chạy `bash scripts/verify.sh`, đối chiếu `META-INF/services`, rồi xử lý A-13/A-14/A-20..22.
 2. Day 3–4: xem `.agent/PLAN.md`.
 
-## Người C — ZeroR
-
-C-02 đã chạy được độc lập bằng `ZeroRBaseline` trên fixture. Sau khi có dữ liệu thật, chạy EXP-01 theo quy trình đánh giá chung. Xem lệnh và số liệu fixture trong `PROGRESS.md`.
-
 ## Việc của người dùng (agent không làm được)
 
 - `git init`, commit đầu, nhánh `develop`, push.
 - Gửi `docs/CONTRACTS.md` cho nhóm.
 - Xóa `CliTest.missingModuleIsRuntimeError` khi B đăng ký `DataPipeline` (agent được phép làm ngoại lệ này khi điều kiện thỏa).
-
-## Người C — Pipeline và J48
-
-C-01 và C-03 đã qua kiểm thử fixture. J48 dùng nhánh pipeline và chạy được qua lệnh `train` và `predict` của jar. ZeroR C-02 nằm trên nhánh riêng `feature/c-zeror-baseline`.
-
-Khi có `train.arff` thật của B và `Evaluator` của D, tiếp tục EXP-02/03/06, kiểm tra rò rỉ với B và bàn giao cấu hình J48 được chọn cho D chạy đánh giá cuối.
 
 ## Lỗi và rủi ro tồn đọng
 

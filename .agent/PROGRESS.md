@@ -2,7 +2,7 @@
 
 Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** phần Nhật ký phiên. Việc cụ thể và trạng thái từng việc: `TASKS.md`.
 
-## Ảnh chụp hiện tại (2026-12-01)
+## Ảnh chụp Task A lúc bàn giao (2026-12-01)
 
 | Hạng mục | Giá trị | Cách đo |
 | --- | --- | --- |
@@ -27,6 +27,12 @@ EXP-01 trên 236 dòng fixture, 10-fold, seed 42 cho accuracy 73,31% và macro-F
 Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng module thật; kích thước model RF; `make_fixtures.py` tái tạo đúng fixture.
 
 ## Nhật ký phiên
+
+### 2026-12-01 — Nhánh chung TaskC-An
+
+Gộp C-01, C-02 và C-03 lên nhánh `TaskC-An` từ `upstream/main`, cùng commit nền với `TaskA-Thai`. Nhánh này là điểm xuất phát cho các feature tiếp theo của C.
+
+`bash scripts/verify.sh` báo `VERIFY OK` với 41 test, 0 lỗi và 0 bỏ qua. `python scripts/test_guard.py` báo `GUARD OK` với 19 ca. ZeroR chạy 10-fold trên 236 dòng fixture, accuracy 73,31% và macro-F1 0,4230. Jar chạy `train` và `predict` với J48, tạo `DECISIONTREE` và 59 dòng dự đoán. C-04 chờ dữ liệu thật của B và `Evaluator` của D.
 
 ### 2026-12-01 — Người C, J48 và DECISIONTREE
 

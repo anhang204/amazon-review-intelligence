@@ -1,4 +1,4 @@
-# TASKS.md — Danh sách công việc của Người A
+# TASKS.md — Danh sách công việc
 
 Trạng thái hợp lệ: `Xong (đã xác minh)`, `Đã viết, chưa xác minh`, `Đang làm`, `Chưa làm`, `Bị chặn`. Chỉ ghi `Xong` khi có bằng chứng ở cột cuối (xem định nghĩa ở `.agent/AGENTS.md` mục 4). Cập nhật lần cuối: 2026-12-01.
 
@@ -9,6 +9,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | ID | Việc | Trạng thái | Bằng chứng |
 | --- | --- | --- | --- |
 | C-01 | Pipeline text → feature và đăng ký `PipelineFactory` | Xong (đã xác minh) | `bash scripts/verify.sh`, 37 test qua, gồm `TextPipelineFactoryTest` trên fixture |
+| C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | `ZeroRBaselineTest` và lệnh chạy từ jar qua, 10-fold trên 236 dòng |
 | C-03 | J48, lưu/nạp `DECISIONTREE`, chạy CLI và viết phần phương pháp | Xong (đã xác minh) | `J48ClassifierTest`, `train`/`predict` từ jar, 59/59 dự đoán fixture giống nhau sau khi nạp |
 | C-04 | EXP-02/03/06 và đánh giá chính thức | Bị chặn | Chờ ARFF thật của B và `Evaluator` của D |
 
@@ -35,12 +36,6 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | A-12 | **Lỗi (đã sửa):** `Cli.mine` ghi đè `sequence.minSupport`/`maxLength` sau khi `RunLog.start` đã ghi `config.used.json` | Xong (đã xác minh) | Sửa: `Cli.applyMineOverrides` gọi trong `execute()` trước `log.start`. Test mới `CliTest.mineWritesEffectiveOverridesToConfigUsed`. Bằng chứng: V1 + S (35 test, 0 lỗi) ngày 2026-12-01 |
 | A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Bị chặn | Chờ B đăng ký `DataPipeline`. Ngoại lệ duy nhất cho phép xóa test |
 | A-14 | Kiểm `CliTest` khi C, D, E có module thật cùng module giả | Bị chặn | Chờ C, D, E. `Modules` lấy cài đặt đầu tiên; nếu cần, cho chọn theo system property (cần hỏi vì là đổi hành vi `ari.core`) |
-
-## Day 1 — Baseline của Người C
-
-| ID | Việc | Trạng thái | Bằng chứng |
-| --- | --- | --- | --- |
-| C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | `ZeroRBaselineTest` và lệnh chạy từ jar qua, 10-fold trên 236 dòng |
 
 ## Day 2 — Gộp M1
 
