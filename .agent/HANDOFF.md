@@ -11,6 +11,10 @@ Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác
 1. Chờ B–E. Khi có code của ai đó trong `src/main/java/ari/...`: chạy `bash scripts/verify.sh`, đối chiếu `META-INF/services`, rồi xử lý A-13/A-14/A-20..22.
 2. Day 3–4: xem `.agent/PLAN.md`.
 
+## Người C — ZeroR
+
+C-02 đã chạy được độc lập bằng `ZeroRBaseline` trên fixture. Sau khi có dữ liệu thật, chạy EXP-01 theo quy trình đánh giá chung. Xem lệnh và số liệu fixture trong `PROGRESS.md`.
+
 ## Việc của người dùng (agent không làm được)
 
 - `git init`, commit đầu, nhánh `develop`, push.

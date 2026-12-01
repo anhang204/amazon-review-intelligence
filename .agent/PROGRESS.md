@@ -14,6 +14,16 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 | Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; không phải git repo | |
 | Module thật | `ari.data`, `ari.classify.j48`, `ari.classify.rf`, `ari.eval`, `ari.sequence`: **chưa có** | 5 file `META-INF/services` chỉ có comment |
 
+## Kiểm chứng riêng của Người C — ZeroR (2026-12-01)
+
+`bash scripts/verify.sh` báo `VERIFY OK`, tổng cộng 37 test qua. Lệnh:
+
+```
+java -cp target/datamining.jar ari.classify.j48.ZeroRBaseline fixtures/train.arff
+```
+
+EXP-01 trên 236 dòng fixture, 10-fold, seed 42 cho accuracy 73,31% và macro-F1 0,4230. Đây là số liệu fixture. Lần chạy trên dữ liệu thật sẽ theo quy trình đánh giá chung.
+
 Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng module thật; kích thước model RF; `make_fixtures.py` tái tạo đúng fixture.
 
 ## Nhật ký phiên
