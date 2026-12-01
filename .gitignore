@@ -1,0 +1,18 @@
+target/
+output/
+*.class
+*.log
+
+# Dữ liệu raw không vào repo và không vào ZIP (xem data_sources.md)
+data/raw/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Cau hinh rieng cua Claude Code tren may ca nhan
+.claude/settings.local.json

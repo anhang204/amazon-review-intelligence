@@ -1,0 +1,108 @@
+# Contracts — Amazon Review Intelligence
+
+Chốt sáng Day 1. Không ai tự đổi; muốn đổi phải báo cả nhóm và sửa file này trong cùng PR.
+
+## Thành viên và module
+
+| Người | Vai trò | Interface phải cài (package `ari.core`) | File service đăng ký |
+| --- | --- | --- | --- |
+| A | Khung, CLI, đóng gói | — (sở hữu `ari.cli`, `ari.config`, `ari.io`) | — |
+| B | Dữ liệu | `DataPipeline` | `META-INF/services/ari.core.DataPipeline` |
+| C | J48 + pipeline text → feature | `PipelineFactory`, `ReviewClassifier` với `kind() == J48` | `ari.core.PipelineFactory`, `ari.core.ReviewClassifier` |
+| D | Random Forest + Evaluation | `ReviewClassifier` với `kind() == RANDOM_FOREST`, `Evaluator` | `ari.core.ReviewClassifier`, `ari.core.Evaluator` |
+| E | Sequence Mining | `SequenceMiner` | `ari.core.SequenceMiner` |
+
+## Đăng ký module
+
+Mỗi người đặt code trong package riêng (`ari.data`, `ari.classify.j48`, `ari.classify.rf`, `ari.eval`, `ari.sequence`) và thêm **một dòng** tên lớp đầy đủ vào file tương ứng trong `src/main/resources/META-INF/services/`. CLI tìm cài đặt qua `ServiceLoader`, nên không ai phải sửa code của A khi gộp. Lớp cài đặt phải có constructor không tham số.
+
+Ví dụ `src/main/resources/META-INF/services/ari.core.ReviewClassifier` sau khi C và D gộp:
+
+```
+ari.classify.j48.J48Classifier
+ari.classify.rf.RandomForestClassifier
+```
+
+Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: member X)` và thoát mã 3.
+
+## File ARFF (B → C, D)
+
+```
+@attribute review_text string
+@attribute verified_purchase {true,false}
+@attribute text_length numeric
+@attribute label {Positive,NonPositive}
+```
+
+- Đúng tên, đúng thứ tự, `label` đặt cuối. Xuất bằng `ArffSaver`, không tự nối chuỗi.
+- `review_text` = title + text đã làm sạch; giữ nguyên hoa/thường (filter của Weka lowercase).
+- `text_length` = số token (tách theo khoảng trắng).
+- CLI kiểm schema khi nạp (`ari.io.ArffData`); sai schema là mã thoát 2.
+- Vị trí khi chạy `preprocess`: `<out>/data/train.arff`, `<out>/data/test.arff`, `<out>/data/cls_manifest.json`.
+
+## Nhãn (dùng chung cho B, C, D, E)
+
+- `Positive` nếu rating ≥ 4; `NonPositive` nếu rating ≤ 3 (3 sao vào NonPositive).
+- Sequence: `POS` nếu rating ≥ 4, `NEG` nếu ≤ 3.
+
+## Subset SEQ (B → E)
+
+`<out>/data/seq_reviews.jsonl`, mỗi dòng một review:
+
+```json
+{"user_id": "...", "parent_asin": "...", "timestamp": 1690000000000, "rating": 5.0, "platform_group": "PlayStation"}
+```
+
+`platform_group` ∈ {PlayStation, Xbox, Nintendo, PC, Legacy, Accessories, Other}; E chốt bảng ánh xạ cuối cùng trong `docs/SEQUENCE_DESIGN.md`. Kèm `<out>/data/seq_manifest.json`.
+
+## sequences.txt và token_map.csv (E tạo)
+
+- `sequences.txt`: mỗi dòng một user, token số nguyên cách nhau bằng dấu cách, theo thứ tự thời gian. Dòng bắt đầu bằng `#` bị bỏ qua.
+- `token_map.csv`: header `id,token`, ví dụ `1,PlayStation:POS`. Nếu nằm cạnh `sequences.txt`, lệnh `mine` tự đọc để in tên token.
+
+## Manifest (B)
+
+```json
+{"subset": "CLS", "seed": 42, "source": "Video_Games.jsonl", "filters": ["..."], "records_before": 0, "records_after": 0, "created": "ISO-8601"}
+```
+
+## Config (A → tất cả)
+
+`config/config.json`, đọc bằng `ari.config.ConfigLoader` thành `ari.config.AppConfig`. Thêm khóa mới thì thêm field vào `AppConfig` **và** `config/config.json` (test `projectConfigMatchesDefaults` bắt hai nơi lệch nhau). Ghi đè từ dòng lệnh: `--set j48.minNumObj=10`, `--seed 7`.
+
+## Output (C, D, E → A)
+
+| File | Ai ghi | Nội dung |
+| --- | --- | --- |
+| `output/models/DECISIONTREE` | CLI, qua `ReviewClassifier.save` của C | FilteredClassifier chứa J48 |
+| `output/models/RANDOMFOREST` | CLI, qua `ReviewClassifier.save` của D | FilteredClassifier chứa Random Forest |
+| `output/classification/metrics.csv` | CLI (`ResultFiles`), từ `EvalResult` của D | Nối thêm; cột cố định ở dưới |
+| `output/classification/predictions.csv` | CLI | `model,index,actual,predicted,prob_positive` |
+| `output/sequence/patterns.csv` | CLI, từ `Pattern` của E | `pattern,length,support_abs,support_rel,shuffle_ratio` |
+| `output/logs/run.log` | CLI | Lệnh, môi trường (Java, Weka, CPU, heap), mã thoát |
+| `output/logs/config.used.json` | CLI | Cấu hình thực dùng của lần chạy gần nhất |
+
+Cột của `metrics.csv`:
+
+```
+timestamp,experiment_id,model,split,folds,seed,macro_f1,accuracy,weighted_f1,kappa,roc_auc,
+precision_Positive,recall_Positive,f1_Positive,precision_NonPositive,recall_NonPositive,f1_NonPositive,
+train_ms,predict_ms,model_bytes,confusion
+```
+
+D điền `EvalResult.metrics` bằng đúng các tên này (hằng số trong `EvalResult` và `EvalResult.perClass(...)`). Confusion matrix theo thứ tự lớp {Positive, NonPositive}.
+
+## Mã thoát
+
+| Mã | Ý nghĩa |
+| --- | --- |
+| 0 | Thành công |
+| 1 | Sai tham số dòng lệnh hoặc khóa cấu hình |
+| 2 | Thiếu file hoặc sai schema |
+| 3 | Lỗi khi chạy, kể cả module chưa cài |
+
+Module ném `ari.AppException` với mã phù hợp; exception khác được CLI đổi thành mã 3. Thông báo in ra console bằng tiếng Anh không dấu (console Windows không hiển thị đúng tiếng Việt).
+
+## Fixture (A → tất cả)
+
+Xem `fixtures/README.md`. Sinh lại bằng `python scripts/make_fixtures.py` (tất định, seed 42).

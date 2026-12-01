@@ -1,0 +1,67 @@
+@relation amazon_reviews_fixture_test
+
+@attribute review_text string
+@attribute verified_purchase {true,false}
+@attribute text_length numeric
+@attribute label {Positive,NonPositive}
+
+@data
+'My thoughts Waste of money. Expected more.',true,7,NonPositive
+'Honest opinion Laggy online. Stopped working.',true,6,NonPositive
+'Review Worth every penny. Great game. Highly recommend.',true,8,Positive
+'Quick take Loved the story. Great game.',true,7,Positive
+'Review My kids love it. Controller feels solid.',true,8,Positive
+'Review Great game. Amazing graphics. Fun with friends. Fast shipping.',true,10,Positive
+'My thoughts Fun with friends. My kids love it. Worth every penny.',true,12,Positive
+'Honest opinion Great game. Worth every penny. My kids love it.',false,11,Positive
+'Review Missing the code. Crashes constantly.',true,6,NonPositive
+'My thoughts Missing the code. Not as described. Disc was scratched.',false,11,NonPositive
+'Review Fast shipping. Controller feels solid. Fun with friends. Great game.',true,11,Positive
+'Quick take Runs smooth. Great game.',false,6,Positive
+'Review Loved the story. Amazing graphics. My kids love it.',true,10,Positive
+'Review Runs smooth. Worth every penny. Fun with friends.',false,9,Positive
+'My thoughts Controller feels solid. Amazing graphics.',true,7,Positive
+'Quick take Waste of money. Not as described.',true,8,NonPositive
+'Honest opinion Disc was scratched. Cheap plastic. Crashes constantly. Not as described.',false,12,NonPositive
+'Review Amazing graphics. Great game.',true,5,Positive
+'Honest opinion Controller feels solid. Loved the story. Great game.',true,10,Positive
+'My thoughts Waste of money. Laggy online. Returned it.',false,9,NonPositive
+'Honest opinion Disc was scratched. Laggy online. Crashes constantly. Not as described.',true,12,NonPositive
+'My thoughts Runs smooth. Controller feels solid. Great game.',true,9,Positive
+'Review Fast shipping. Loved the story. Amazing graphics.',true,8,Positive
+'Review Runs smooth. My kids love it. Great game.',true,9,Positive
+'My thoughts Amazing graphics. Runs smooth. Worth every penny.',true,9,Positive
+'Review Stopped working. Expected more. Waste of money. Some good parts.',true,11,NonPositive
+'Honest opinion Cheap plastic. Crashes constantly.',true,6,NonPositive
+'Quick take Amazing graphics. Fun with friends. Runs smooth.',true,9,Positive
+'Review My kids love it. Highly recommend.',true,7,Positive
+'Honest opinion Runs smooth. Loved the story. Great game.',true,9,Positive
+'Honest opinion Boring after an hour. Missing the code. Crashes constantly. Not as described.',true,14,NonPositive
+'Review Amazing graphics. Fun with friends. Runs smooth.',true,8,Positive
+'Honest opinion Controller feels solid. Fun with friends. Fast shipping. My kids love it.',true,14,Positive
+'My thoughts Controller feels solid. Highly recommend. Fast shipping. Fun with friends.',true,12,Positive
+'My thoughts Loved the story. Highly recommend.',true,7,Positive
+'My thoughts Runs smooth. Controller feels solid. My kids love it. Loved the story.',true,14,Positive
+'My thoughts Highly recommend. Worth every penny. Fun with friends.',true,10,Positive
+'Review Great game. Fast shipping. Highly recommend.',true,7,Positive
+'My thoughts Loved the story. Great game. My kids love it. Fun with friends.',true,14,Positive
+'Quick take Stopped working. Waste of money. Great game.',true,9,NonPositive
+'Review Amazing graphics. Great game. Loved the story. Worth every penny.',false,11,Positive
+'My thoughts Controller feels solid. Highly recommend. Runs smooth. Fun with friends.',true,12,Positive
+'Quick take Amazing graphics. Loved the story. My kids love it. Runs smooth.',true,13,Positive
+'Honest opinion Worth every penny. Runs smooth.',true,7,Positive
+'Honest opinion Missing the code. Crashes constantly.',true,7,NonPositive
+'Quick take Highly recommend. Fun with friends. My kids love it. Loved the story.',true,14,Positive
+'Honest opinion Laggy online. Returned it.',false,6,NonPositive
+'My thoughts Highly recommend. Amazing graphics. Worth every penny.',true,9,Positive
+'Quick take Fast shipping. Fun with friends. Amazing graphics. Controller feels solid.',false,12,Positive
+'Quick take Fun with friends. Highly recommend. Loved the story. Runs smooth.',false,12,Positive
+'Honest opinion Runs smooth. Fun with friends. Worth every penny. My kids love it.',true,14,Positive
+'Honest opinion Amazing graphics. My kids love it.',true,8,Positive
+'Quick take Amazing graphics. Loved the story.',true,7,Positive
+'Honest opinion Not as described. Boring after an hour. Waste of money.',false,12,NonPositive
+'Honest opinion Some good parts. Great game. Waste of money.',true,10,NonPositive
+'Quick take Fast shipping. Loved the story. Amazing graphics. Highly recommend.',true,11,Positive
+'My thoughts Worth every penny. Amazing graphics. Loved the story.',false,10,Positive
+'Quick take Worth every penny. Loved the story. Great game. Amazing graphics.',true,12,Positive
+'Quick take Highly recommend. Great game. Loved the story. Fun with friends.',true,12,Positive
