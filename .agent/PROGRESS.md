@@ -18,6 +18,14 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-01 — Người C, J48 và DECISIONTREE
+
+C-03 đăng ký `J48Classifier` qua ServiceLoader, dùng lại pipeline của C-01 và lưu toàn bộ `FilteredClassifier` bằng Weka. Phương pháp nằm trong `docs/J48_METHOD.md`.
+
+`bash scripts/verify.sh` báo `VERIFY OK`, 39 test qua trên nhánh J48. `J48ClassifierTest` đối chiếu 59/59 nhãn và xác suất trước/sau khi nạp. Hai lệnh CLI `train --model j48` và `predict` chạy thành công trên fixture, ghi `DECISIONTREE` và 59 dòng dự đoán. Nhánh J48 dựa trên nhánh pipeline C-01.
+
+Thí nghiệm trên dữ liệu thật còn chờ B và D.
+
 ### 2026-12-01 — Người C, pipeline text → feature
 
 Đối chiếu đầu phiên ở `ee39bb1`: `scripts/verify.sh` và `scripts/test_guard.py` chạy qua. Fixture, giao diện và cấu hình khớp contract. Bản này đã là repo Git.

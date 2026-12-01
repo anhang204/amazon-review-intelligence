@@ -9,6 +9,8 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | ID | Việc | Trạng thái | Bằng chứng |
 | --- | --- | --- | --- |
 | C-01 | Pipeline text → feature và đăng ký `PipelineFactory` | Xong (đã xác minh) | `bash scripts/verify.sh`, 37 test qua, gồm `TextPipelineFactoryTest` trên fixture |
+| C-03 | J48, lưu/nạp `DECISIONTREE`, chạy CLI và viết phần phương pháp | Xong (đã xác minh) | `J48ClassifierTest`, `train`/`predict` từ jar, 59/59 dự đoán fixture giống nhau sau khi nạp |
+| C-04 | EXP-02/03/06 và đánh giá chính thức | Bị chặn | Chờ ARFF thật của B và `Evaluator` của D |
 
 ## Day 1 — Khung
 

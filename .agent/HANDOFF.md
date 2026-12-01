@@ -17,9 +17,11 @@ Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác
 - Gửi `docs/CONTRACTS.md` cho nhóm.
 - Xóa `CliTest.missingModuleIsRuntimeError` khi B đăng ký `DataPipeline` (agent được phép làm ngoại lệ này khi điều kiện thỏa).
 
-## Người C — Pipeline text → feature
+## Người C — Pipeline và J48
 
-C-01 đã xác minh trên fixture. `Modules.pipelineFactory()` nạp được `TextPipelineFactory`. Việc tiếp theo của C là hoàn tất ZeroR và J48 trên các nhánh tương ứng. Các lượt đánh giá chính thức vẫn cần dữ liệu thật và `Evaluator`.
+C-01 và C-03 đã qua kiểm thử fixture. J48 dùng nhánh pipeline và chạy được qua lệnh `train` và `predict` của jar. ZeroR C-02 nằm trên nhánh riêng `feature/c-zeror-baseline`.
+
+Khi có `train.arff` thật của B và `Evaluator` của D, tiếp tục EXP-02/03/06, kiểm tra rò rỉ với B và bàn giao cấu hình J48 được chọn cho D chạy đánh giá cuối.
 
 ## Lỗi và rủi ro tồn đọng
 
