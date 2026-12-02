@@ -18,6 +18,16 @@ Chưa xác minh: chạy với Java 11 thật; PR #3 (J48); `run`/`mine` bằng m
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 2) — Rà `dev` cho C, D, E; sửa line ending dữ liệu (A-28)
+
+Đã làm:
+- Rà `dev` (`5de53b7`, đã push): dữ liệu thật của B, `Cli.run`/`evaluate`/`mine`, interface `ari.core`. Ghi 3 khoảng trống phía A: A-26 (`shuffle_ratio` không có đường điền), A-27 (chưa có gì dựng `sequences.txt`), A-28 (CRLF).
+- A-28: Git lưu `output/data/*` dạng LF (khớp checksum của B) nhưng máy này checkout ra CRLF (`core.autocrlf=true`), SHA-256 lệch. Weka đọc bản LF và CRLF của `train.arff` ra cùng 16.000 dòng, `toString` giống hệt (jshell). Thêm `.gitattributes` `output/data/** -text` (D-015), ghi lại 6 file bằng `git show HEAD:<file>`.
+
+Kiểm thử: `git check-attr` → `text: unset`; `git ls-files --eol` → `i/lf w/lf`; SHA-256 ba file dữ liệu khớp `data/data_sources.md`; `git diff output/data` rỗng. Không đổi code nên không chạy lại `verify.sh`.
+
+Chưa làm: người dùng commit `.gitattributes`; A-26, A-27 chờ quyết.
+
 ### 2026-12-02 (tiếp) — Gộp nhánh TaskB-Hann của Người B vào `dev`
 
 Đã làm:

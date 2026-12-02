@@ -44,7 +44,10 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | A-21 | `mine` bằng module thật (E) | Bị chặn | Hiện mã 3 `No SequenceMiner implementation yet` (V1) |
 | A-22 | `profile`/`preprocess` bằng module thật (B) | Xong (đã xác minh) | Cả hai mã 0 qua CLI (B-3, B-4; `PreprocessorTest.cliPreprocessWritesAllContractFiles`) |
 | A-24 | Xem Files changed của PR #3 (J48) trước khi gộp; chạy lại `verify.sh` sau khi gộp | Chưa làm | Chờ người dùng gửi ảnh và gộp |
-| A-25 | Gộp nhánh TaskB-Hann của B vào `dev`, gỡ conflict tài liệu `.agent/` | Đang làm | Conflict ở `HANDOFF.md`, `PROGRESS.md`, `TASKS.md` đã gỡ; cây gộp `VERIFY OK`, 84 test, `GUARD OK`. Chờ người dùng commit, push |
+| A-25 | Gộp nhánh TaskB-Hann của B vào `dev`, gỡ conflict tài liệu `.agent/` | Xong (đã xác minh) | Cây gộp `VERIFY OK`, 84 test, `GUARD OK`; người dùng commit `5de53b7`, đã lên `origin/dev` (git log, 2026-12-02) |
+| A-26 | Cột `shuffle_ratio` của `patterns.csv` luôn trống: `Pattern` (ari.core) không có trường này, `ResultFiles.writePatterns` ghi rỗng, E không có đường nào để điền qua CLI | Chưa làm | Cần quyết: thêm trường vào `Pattern` (đụng `ari.core` + `CONTRACTS.md`, hỏi người dùng và báo nhóm) hay E ghi file baseline riêng |
+| A-27 | Không có lệnh CLI dựng `sequences.txt`/`token_map.csv` từ `seq_reviews.jsonl`; `mine` chỉ đọc `--sequences` | Chưa làm | Thống nhất với E: E viết lớp `main` riêng (như `ZeroRBaseline` của C) hay A thêm lệnh. Khóa `sequence.minEvents`/`maxEvents` do builder của E dùng |
+| A-28 | Line ending của `output/data/*` trên Windows | Xong (đã xác minh) | Thêm `.gitattributes` (`output/data/** -text`, D-015); ghi lại 6 file từ `HEAD`: `git ls-files --eol` → `w/lf attr/-text`, SHA-256 `train.arff`/`test.arff`/`seq_reviews.jsonl` khớp `data/data_sources.md`, `git diff` rỗng (2026-12-02). Máy Windows khác sau khi pull phải checkout lại `output/data` một lần |
 | A-23 | Test robustness CLI nếu gộp phát sinh lỗi | Chưa làm | Tùy kết quả A-20..22 |
 
 ## Day 3 — Đóng gói, freeze M2

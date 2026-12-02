@@ -4,7 +4,7 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 ## Đang ở đâu
 
-Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`** (tách từ `main` ở `511213a`). `main` có PR #1, #2 của C. Trên máy A đang **gộp nhánh `TaskB-Hann` của B vào `dev`**: conflict ở 3 file `.agent/` đã gỡ, cây đã gộp qua kiểm (`VERIFY OK`, 84 test, 0 lỗi, 1 bỏ qua có chủ đích), **chờ người dùng commit và push** (A-25). Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
+Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`** (tách từ `main` ở `511213a`). `main` có PR #1, #2 của C. Nhánh `TaskB-Hann` của B **đã gộp vào `dev`** (`5de53b7`, đã push): `VERIFY OK`, 84 test, 0 lỗi, 1 bỏ qua có chủ đích (A-25). Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
 
 Module thật trên cây đã gộp: `PipelineFactory` (C, `TextPipelineFactory`), `DataPipeline` (B, `AmazonDataPipeline`: `profile` và `preprocess` mã 0). Chưa có: `ReviewClassifier` (C, PR #3 Draft), `Evaluator`, RF (D), `SequenceMiner` (E). Vì vậy `run`/`mine` vẫn mã 3.
 
@@ -12,7 +12,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (ng�
 
 ## Làm gì tiếp (theo thứ tự)
 
-1. Sau khi người dùng push `dev`: PR TaskB-Hann → dev trên GitHub tự chuyển Merged. Đổi A-25 thành Xong trong `TASKS.md`.
+1. Hai khoảng trống phát hiện khi rà `dev`: A-26 (`shuffle_ratio` không có đường điền), A-27 (chưa có gì dựng `sequences.txt`). Cần người dùng quyết, bàn với E. A-28 (CRLF) đã sửa bằng `.gitattributes`, chờ commit.
 2. **PR #3 (J48):** nên đổi đích PR sang `dev`. Khi gộp, chạy `bash scripts/verify.sh`. Việc chính là A-14: `Modules.classifier` lấy cài đặt **đầu tiên** trong ServiceLoader; `target/classes` (module thật) thường đứng trước `target/test-classes` (module giả), nên `CliTest` có thể chạy J48 thật. Kiểm test còn đúng và còn nhanh không.
 3. Nhắc C, D dùng ARFF mới của B (đã bỏ title khỏi `review_text`, B-9); số liệu thí nghiệm cũ trên ARFF cũ không dùng được.
 4. Chờ D, E. Khi có code: `verify.sh`, đối chiếu `META-INF/services`, rồi A-14, A-20, A-21.
@@ -20,7 +20,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (ng�
 
 ## Việc của người dùng (agent không làm được)
 
-- Commit và push việc gộp TaskB-Hann vào `dev` (lệnh trong tin nhắn của phiên 2026-12-02).
+- Gửi lưu ý cho C, D, E (bản tóm tắt trong tin nhắn phiên 2026-12-02): dùng `dev` làm gốc, ARFF mới, file service `ReviewClassifier` dùng chung C/D, không commit `output/logs`, `output/models`, `output/classification`.
 - Nhắc C bỏ Draft ở PR #3, đổi đích sang `dev`; gửi ảnh tab Files changed cho agent xem trước khi gộp.
 - Gửi `docs/CONTRACTS.md` cho nhóm (A-09); lưu ý mục ARFF đã đổi (bỏ title) và mục `data_profile.json` mới.
 - Nhắc E chốt `Xbox 360 Kinect` (37 review, đang vào `Other`) và viết `docs/SEQUENCE_DESIGN.md` (CONTRACTS còn nhắc file này).
@@ -38,6 +38,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (ng�
 | --- | --- |
 | Bẫy ServiceLoader (A-14) | Xem bước 2. Muốn test luôn dùng module giả phải đổi `ari.core.Modules` (hỏi người dùng, đụng `ari.core`) |
 | `output/` được commit | Trái câu cũ ở Tầng 3; người dùng quyết giữ (D-014). Câu trong `.claude/rules/agent-workflow.md` chưa sửa (sửa `.claude/` cần người dùng xác nhận). Gói nộp vẫn không được có file raw (`data/raw/`) |
+| Line ending `output/data` | `.gitattributes` giữ LF. Máy Windows đã checkout trước khi có file này vẫn giữ bản CRLF: xóa các file trong `output/data` rồi checkout lại thư mục đó (người dùng làm) |
 | Test bỏ qua trên Windows | `JsonlReaderTest` kiểm file không có quyền đọc tự bỏ qua vì Windows không đặt được; 84 test = 83 qua + 1 bỏ qua |
 | Dương tính giả của hook | Lệnh Bash chỉ chứa chữ của một lệnh git ghi cũng bị chặn; chỉ `status`/`diff`/`log` được dùng. Đưa chuỗi vào file script rồi chạy |
 | Link gãy | `docs/CONTRACTS.md` nhắc `docs/SEQUENCE_DESIGN.md` (E sẽ viết); bảng `platform_group` tạm ghi ở `data/data_sources.md` |

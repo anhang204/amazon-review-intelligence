@@ -68,3 +68,9 @@ Các mục D-001 đến D-009 ghi lại quyết định **đã có sẵn trong c
 - Quyết định: người dùng chọn giữ. `output/` được commit; `target/` vẫn không commit; file raw (`data/raw/`) vẫn không commit và không vào gói nộp.
 - Lý do: C, D, E cần đúng bộ dữ liệu B đã sinh (checksum trong `data/data_sources.md`) mà không phải tải raw (~800 MB) và chạy lại `preprocess`.
 - Hệ quả: các lần chạy CLI ghi vào `output/` (`run.log`, `config.used.json`, model, `metrics.csv`) sẽ hiện trong `git status`; chỉ commit file kết quả chủ đích. Câu Tầng 3 trong `.claude/rules/agent-workflow.md` cần sửa thành "không commit `target/`, file raw" (sửa `.claude/` cần người dùng xác nhận, chưa làm).
+
+## D-015 | Giữ nguyên byte (LF) cho `output/data/` bằng `.gitattributes` | Đã chốt (theo yêu cầu người dùng) | 2026-12-02
+- Bối cảnh: sau D-014, `output/data/*` nằm trong repo dạng LF, khớp SHA-256 trong `data/data_sources.md`. Git trên Windows (`core.autocrlf=true`) checkout ra CRLF nên checksum lệch; Weka đọc hai bản ra cùng dữ liệu.
+- Quyết định: `.gitattributes` ở gốc có `output/data/** -text`: Git không đổi line ending cho các file này trên mọi máy.
+- Lý do: checksum là bằng chứng tái lập (B-6, freeze M2); một quy tắc trong repo thay vì nhắc từng người chỉnh `core.autocrlf`.
+- Hệ quả: máy đã checkout trước khi có `.gitattributes` phải lấy lại `output/data` một lần. Phạm vi chỉ `output/data/`; `fixtures/` và mã nguồn giữ hành vi cũ.
