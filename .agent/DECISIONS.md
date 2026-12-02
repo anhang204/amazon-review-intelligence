@@ -62,3 +62,9 @@ Các mục D-001 đến D-009 ghi lại quyết định **đã có sẵn trong c
 - Quyết định: 8 file phẳng trong `.agent/`: `AGENTS`, `README` (mục lục), `ARCHITECTURE`, `PLAN`, `DECISIONS` (ổn định), `TASKS`, `PROGRESS`, `HANDOFF` (đổi mỗi phiên). `docs/CONTRACTS.md` và `docs/REQUIREMENTS.md` giữ nguyên. Ở gốc chỉ còn `AGENTS.md` ngắn trỏ vào `.agent/AGENTS.md`.
 - Lý do: người dùng muốn một thư mục duy nhất; gốc repo gọn. Giữ `AGENTS.md` mỏng ở gốc vì nhiều công cụ agent chỉ tự tìm file đó ở gốc.
 - Hệ quả: không còn phân thư mục theo "ổn định/đổi mỗi phiên"; phân biệt bằng mục lục trong `.agent/README.md`. Hook `status.py` đọc `.agent/HANDOFF.md`.
+
+## D-014 | Commit thư mục `output/` (dữ liệu đã xử lý của B) | Đã chốt (theo quyết định người dùng) | 2026-12-02
+- Bối cảnh: nhánh TaskB-Hann của B (commit `1b6c80f`) bỏ `output/` khỏi `.gitignore` và commit `output/data/*` (`train.arff`, `test.arff`, `seq_reviews.jsonl`, manifest, `data_profile.json`) cùng `output/logs/config.used.json`. Tầng 3 của `.claude/rules/agent-workflow.md` ghi "không commit `target/`, `output/`".
+- Quyết định: người dùng chọn giữ. `output/` được commit; `target/` vẫn không commit; file raw (`data/raw/`) vẫn không commit và không vào gói nộp.
+- Lý do: C, D, E cần đúng bộ dữ liệu B đã sinh (checksum trong `data/data_sources.md`) mà không phải tải raw (~800 MB) và chạy lại `preprocess`.
+- Hệ quả: các lần chạy CLI ghi vào `output/` (`run.log`, `config.used.json`, model, `metrics.csv`) sẽ hiện trong `git status`; chỉ commit file kết quả chủ đích. Câu Tầng 3 trong `.claude/rules/agent-workflow.md` cần sửa thành "không commit `target/`, file raw" (sửa `.claude/` cần người dùng xác nhận, chưa làm).
