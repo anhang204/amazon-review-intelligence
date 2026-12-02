@@ -18,6 +18,20 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 5) — Người B: B-5, bảng `platform_group` của E
+
+Đã làm: `PlatformMapper` theo quyết định của E (phụ kiện theo platform; Legacy > PlayStation/Nintendo/Xbox Systems theo hãng; Linux Games → PC; Mac → PC; VR → Other), thêm tầng luật `categories[2]` ưu tiên hơn `categories[1]`; thêm Online Game Services > PSN/Xbox Live/eShop theo nguyên tắc "platform cụ thể trước". Test bảng ánh xạ viết lại theo từng điểm E quyết; số kỳ vọng fixture tính lại bằng Python (Nintendo 49, Legacy 0).
+
+Kiểm trên dữ liệu thật trước khi sửa: không sản phẩm nào có đường dẫn danh mục nhắc hai họ platform; `Video Games Accessories` không có danh mục con; VR chỉ có Standalone Hardware.
+
+Kiểm thử: `verify.sh` → `VERIFY OK`, 76 test, 0 lỗi. `preprocess` thật: phân bố SEQ Nintendo 12,226 · PlayStation 12,055 · PC 9,405 · Xbox 7,931 · Other 2,000 · Legacy 734 · Accessories 24, khớp chính xác phép tính Python độc lập; user, review, thứ tự giữ nguyên; `train.arff`/`test.arff` giữ checksum; checksum `seq_reviews.jsonl` mới ghi ở `data/data_sources.md`.
+
+### 2026-12-02 (tiếp 4) — Người B: B-6, sinh dữ liệu thật
+
+`java -Xmx512m -jar target/datamining.jar profile|preprocess` trên `data/raw/` → `output/data/` (6 file: `data_profile.json`, `train.arff`, `test.arff`, `cls_manifest.json`, `seq_reviews.jsonl`, `seq_manifest.json`), cả hai mã 0. SHA-256 của `train.arff` trùng lần chạy trong thư mục tạm → tái tạo được. Checksum ghi trong `data/data_sources.md`. `git status` không thấy `output/` (đã ignore).
+
+Phát hiện: `.agent/PLAN.md` ghi B giao `sequences.txt`/`token_map.csv`, còn `docs/CONTRACTS.md` ghi E tạo (B-8, chờ nhóm).
+
 ### 2026-12-02 (tiếp 3) — Người B: B-4, `DataPipeline.preprocess`
 
 Đã làm:

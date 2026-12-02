@@ -14,36 +14,65 @@ import java.util.function.Consumer;
 /**
  * Ánh xạ parent_asin → platform_group từ file metadata (meta_Video_Games.jsonl.gz).
  *
- * TRẠNG THÁI: bảng ánh xạ là ĐỀ XUẤT của B (data/data_sources.md, mục "Đề xuất
- * platform_group"), chờ E chốt trong docs/SEQUENCE_DESIGN.md. Khi E chốt, chỉ sửa
- * {@link #RULES} và {@link #MAPPING_VERSION} trong lớp này.
+ * Bảng ánh xạ theo quyết định của E (2026-12-02, ghi ở data/data_sources.md, mục
+ * "platform_group (E chốt)"). Nguyên tắc: ưu tiên platform cụ thể trước danh mục chung.
  *
- * Luật: dựa trên categories[1] (phần tử thứ hai của đường dẫn danh mục); không có
- * metadata, danh mục rỗng hoặc không khớp luật nào → Other.
+ * <ol>
+ *   <li>Nếu categories[1] có bảng con ({@link #LEVEL2}) và categories[2] khớp → nhóm đó.
+ *       Ví dụ Legacy Systems > PlayStation Systems → PlayStation.</li>
+ *   <li>Ngược lại theo categories[1] ({@link #LEVEL1}). Phụ kiện của một platform
+ *       (Nintendo Switch > Accessories) đi theo categories[1] nên vào đúng platform.</li>
+ *   <li>Không có metadata, danh mục rỗng/thiếu hoặc không khớp → Other.</li>
+ * </ol>
+ *
+ * Mỗi sản phẩm chỉ có một đường dẫn danh mục; trên dữ liệu thật không đường dẫn nào
+ * nhắc tới hai họ platform (kiểm 2026-12-02), nên không cần luật "nhiều platform".
  */
 final class PlatformMapper {
 
-    static final String MAPPING_VERSION = "proposal-2026-12-02 (data/data_sources.md), pending member E";
+    static final String MAPPING_VERSION = "E-2026-12-02 (data/data_sources.md, platform_group decided by member E)";
 
+    static final String PLAYSTATION = "PlayStation";
+    static final String XBOX = "Xbox";
+    static final String NINTENDO = "Nintendo";
+    static final String PC = "PC";
+    static final String LEGACY = "Legacy";
+    static final String ACCESSORIES = "Accessories";
     static final String OTHER = "Other";
     static final List<String> GROUPS = Collections.unmodifiableList(Arrays.asList(
-            "PlayStation", "Xbox", "Nintendo", "PC", "Legacy", "Accessories", OTHER));
+            PLAYSTATION, XBOX, NINTENDO, PC, LEGACY, ACCESSORIES, OTHER));
 
     /** categories[1] → platform_group. */
-    private static final Map<String, String> RULES = new LinkedHashMap<>();
+    private static final Map<String, String> LEVEL1 = new LinkedHashMap<>();
+    /** categories[1] → (categories[2] → platform_group); ưu tiên hơn LEVEL1. */
+    private static final Map<String, Map<String, String>> LEVEL2 = new LinkedHashMap<>();
     static {
-        rule("PlayStation", "PlayStation 4", "PlayStation 5", "PlayStation Digital Content");
-        rule("Xbox", "Xbox One", "Xbox Series X & S", "Xbox Digital Content");
-        rule("Nintendo", "Nintendo Switch");
-        rule("PC", "PC", "Mac", "Virtual Reality");
-        rule("Legacy", "Legacy Systems");
-        rule("Accessories", "Video Games Accessories");
+        level1(PLAYSTATION, "PlayStation 4", "PlayStation 5", "PlayStation Digital Content");
+        level1(XBOX, "Xbox One", "Xbox Series X & S", "Xbox Digital Content");
+        level1(NINTENDO, "Nintendo Switch");
+        level1(PC, "PC", "Mac");
+        level1(LEGACY, "Legacy Systems");                // nhánh con không có trong LEVEL2 giữ Legacy
+        level1(ACCESSORIES, "Video Games Accessories");  // không có danh mục con trên dữ liệu thật
+        level1(OTHER, "Virtual Reality");                // E: VR không mặc định gộp vào PC
+
+        level2("Legacy Systems", "PlayStation Systems", PLAYSTATION);
+        level2("Legacy Systems", "Nintendo Systems", NINTENDO);
+        level2("Legacy Systems", "Xbox Systems", XBOX);
+        level2("Legacy Systems", "Linux Games", PC);
+        // Dịch vụ online ghi rõ platform: áp nguyên tắc "platform cụ thể trước" của E.
+        level2("Online Game Services", "PlayStation Network", PLAYSTATION);
+        level2("Online Game Services", "Xbox Live", XBOX);
+        level2("Online Game Services", "Nintendo eShop", NINTENDO);
     }
 
-    private static void rule(String group, String... level2) {
-        for (String c : level2) {
-            RULES.put(c, group);
+    private static void level1(String group, String... categories) {
+        for (String c : categories) {
+            LEVEL1.put(c, group);
         }
+    }
+
+    private static void level2(String parent, String child, String group) {
+        LEVEL2.computeIfAbsent(parent, k -> new HashMap<>()).put(child, group);
     }
 
     private final Map<String, String> byParentAsin = new HashMap<>();
@@ -73,7 +102,15 @@ final class PlatformMapper {
                 || !categories.get(1).isTextual()) {
             return OTHER;
         }
-        return RULES.getOrDefault(categories.get(1).asText(), OTHER);
+        String l1 = categories.get(1).asText();
+        Map<String, String> sub = LEVEL2.get(l1);
+        if (sub != null && categories.size() > 2 && categories.get(2).isTextual()) {
+            String g = sub.get(categories.get(2).asText());
+            if (g != null) {
+                return g;
+            }
+        }
+        return LEVEL1.getOrDefault(l1, OTHER);
     }
 
     String group(String parentAsin) {

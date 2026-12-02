@@ -62,16 +62,41 @@ class ReviewCleanerTest {
         assertNull(c.clean(rec(OK.replace("1500000000000", "1704067200000"))));        // 2024-01-01 loại
     }
 
+    private static String group(String... categories) throws Exception {
+        return PlatformMapper.groupOf(MAPPER.valueToTree(categories));
+    }
+
+    /** Bảng của E (data/data_sources.md, mục "platform_group (E chốt)"). */
     @Test
-    void platformMappingFollowsProposal() throws Exception {
-        assertEquals("PlayStation", PlatformMapper.groupOf(MAPPER.readTree("[\"Video Games\", \"PlayStation 5\"]")));
-        assertEquals("Xbox", PlatformMapper.groupOf(MAPPER.readTree("[\"Video Games\", \"Xbox Series X & S\"]")));
-        assertEquals("PC", PlatformMapper.groupOf(MAPPER.readTree("[\"Video Games\", \"Mac\"]")));
-        assertEquals("Legacy", PlatformMapper.groupOf(
-                MAPPER.readTree("[\"Video Games\", \"Legacy Systems\", \"PlayStation Systems\"]")));
+    void platformMappingFollowsMemberEDecision() throws Exception {
+        // 1. Phụ kiện của một platform đi theo platform; phụ kiện chung → Accessories
+        assertEquals("Nintendo", group("Video Games", "Nintendo Switch", "Accessories", "Controllers"));
+        assertEquals("PlayStation", group("Video Games", "PlayStation 5", "Accessories"));
+        assertEquals("Xbox", group("Video Games", "Xbox One", "Accessories", "Headsets"));
+        assertEquals("Accessories", group("Video Games", "Video Games Accessories"));
+        // 2. Legacy theo hệ sinh thái nếu xác định được, còn lại Legacy
+        assertEquals("PlayStation", group("Video Games", "Legacy Systems", "PlayStation Systems", "PlayStation 2"));
+        assertEquals("Nintendo", group("Video Games", "Legacy Systems", "Nintendo Systems", "Nintendo 64"));
+        assertEquals("Xbox", group("Video Games", "Legacy Systems", "Xbox Systems", "Xbox 360"));
+        assertEquals("PC", group("Video Games", "Legacy Systems", "Linux Games"));
+        assertEquals("Legacy", group("Video Games", "Legacy Systems", "Sega Systems", "Dreamcast"));
+        assertEquals("Legacy", group("Video Games", "Legacy Systems", "Atari Systems"));
+        assertEquals("Legacy", group("Video Games", "Legacy Systems", "Microconsoles", "Playstation TV"));
+        assertEquals("Legacy", group("Video Games", "Legacy Systems"));
+        // 3. Mac → PC; VR → Other
+        assertEquals("PC", group("Video Games", "Mac", "Games"));
+        assertEquals("PC", group("Video Games", "PC", "Games"));
+        assertEquals("Other", group("Video Games", "Virtual Reality", "Standalone Hardware", "Headsets"));
+        // Platform cụ thể trước danh mục chung
+        assertEquals("PlayStation", group("Video Games", "Online Game Services", "PlayStation Network"));
+        assertEquals("Xbox", group("Video Games", "Online Game Services", "Xbox Live"));
+        assertEquals("Nintendo", group("Video Games", "Online Game Services", "Nintendo eShop"));
+        assertEquals("Other", group("Video Games", "Online Game Services"));
+        // Rỗng, không xác định, thiếu metadata → Other
         assertEquals("Other", PlatformMapper.groupOf(MAPPER.readTree("[]")));
-        assertEquals("Other", PlatformMapper.groupOf(MAPPER.readTree("[\"Video Games\"]")));
+        assertEquals("Other", group("Video Games"));
         assertEquals("Other", PlatformMapper.groupOf(null));
-        assertEquals("Other", PlatformMapper.groupOf(MAPPER.readTree("[\"Video Games\", \"Game Genre of the Month\"]")));
+        assertEquals("Other", group("Video Games", "Game Genre of the Month"));
+        assertEquals("Other", PlatformMapper.groupOf(MAPPER.readTree("[\"Video Games\", 5]")));
     }
 }

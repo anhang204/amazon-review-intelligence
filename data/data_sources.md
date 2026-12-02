@@ -68,26 +68,31 @@ Ngưỡng lọc 1996–2023 vì vậy so sánh theo millisecond:
 - Cấp 3 dưới `Legacy Systems`: Nintendo Systems 23,525 · PlayStation Systems 14,987 · Xbox Systems 8,282 · Sega Systems 2,153 · Microconsoles 554 · Atari 389 · Commodore 101 · Handheld 95 · 3DO 45 · Intellivision 43 · ColecoVision 34 · Linux Games 11.
 - Cấp sâu hơn có nhánh `Accessories` dưới hầu hết platform (ví dụ `Video Games > Nintendo Switch > Accessories > Controllers`).
 
-Đề xuất ánh xạ và các câu hỏi mở: xem mục "Đề xuất platform_group" bên dưới. **Chưa áp dụng cho đến khi E đồng ý.**
+Ánh xạ đã chốt: xem mục "platform_group (E chốt, 2026-12-02)" bên dưới.
 
-## Đề xuất platform_group (trạng thái: ĐỀ XUẤT, chờ E)
+## platform_group (E chốt, 2026-12-02)
 
-Quy tắc dựa trên `categories[1]` (và `categories[2]` khi cần), không suy từ tên sản phẩm:
+Bảng đề xuất ban đầu của B đã được thay bằng quyết định của E. Cài ở `ari.data.PlatformMapper` (`MAPPING_VERSION` = `E-2026-12-02`). Nguyên tắc: **ưu tiên platform cụ thể trước danh mục chung**; luật theo `categories[2]` xét trước luật theo `categories[1]`.
 
 | Điều kiện | platform_group |
 | --- | --- |
-| `categories[1]` ∈ {PlayStation 4, PlayStation 5, PlayStation Digital Content} | PlayStation |
-| `categories[1]` ∈ {Xbox One, Xbox Series X & S, Xbox Digital Content} | Xbox |
-| `categories[1]` = Nintendo Switch | Nintendo |
-| `categories[1]` ∈ {PC, Mac, Virtual Reality} | PC |
-| `categories[1]` = Legacy Systems | Legacy |
-| `categories[1]` = Video Games Accessories | Accessories |
-| Còn lại (rỗng, khuyến mãi, nhà phát hành, ...) hoặc không tìm thấy `parent_asin` trong metadata | Other |
+| `categories[1]` ∈ {PlayStation 4, PlayStation 5, PlayStation Digital Content}, kể cả phụ kiện bên dưới | PlayStation |
+| `categories[1]` ∈ {Xbox One, Xbox Series X & S, Xbox Digital Content}, kể cả phụ kiện | Xbox |
+| `categories[1]` = Nintendo Switch, kể cả phụ kiện | Nintendo |
+| `categories[1]` ∈ {PC, Mac} | PC |
+| Legacy Systems > PlayStation Systems / Nintendo Systems / Xbox Systems | PlayStation / Nintendo / Xbox |
+| Legacy Systems > Linux Games | PC |
+| Legacy Systems còn lại (Sega, Atari, Commodore, Microconsoles, Handheld Game Systems, 3DO, Intellivision, ColecoVision, không có cấp 3) | Legacy |
+| Online Game Services > PlayStation Network / Xbox Live / Nintendo eShop | PlayStation / Xbox / Nintendo |
+| `categories[1]` = Video Games Accessories (trên dữ liệu thật không có danh mục con) | Accessories |
+| `categories[1]` = Virtual Reality (chỉ có nhánh Standalone Hardware) | Other |
+| Danh mục rỗng, chỉ có gốc, không khớp luật nào, hoặc không có metadata | Other |
 
-Câu hỏi cần E quyết:
-1. Sản phẩm phụ kiện của một platform (ví dụ `Nintendo Switch > Accessories`) xếp vào platform (Nintendo) hay vào `Accessories`?
-2. Máy đời cũ của hãng lớn (ví dụ `Legacy Systems > PlayStation Systems > PlayStation 2`) xếp vào `Legacy` hay vào hãng (PlayStation)?
-3. `Mac` và `Virtual Reality` có gộp vào `PC` không?
+Ghi chú:
+- Luật Online Game Services là B áp nguyên tắc "platform cụ thể trước" của E (210 sản phẩm); E có thể bỏ.
+- Nhiều platform: mỗi sản phẩm chỉ có một đường dẫn danh mục, và trên 137,269 sản phẩm không đường dẫn nào nhắc tới hai họ platform (kiểm bằng regex PlayStation/PS, Xbox, Nintendo/Wii/Game Boy/DS, PC/Mac/Linux). Không cần luật cho trường hợp này.
+- Phân bố theo sản phẩm (toàn bộ metadata): PC 38,867 · Nintendo 35,892 · PlayStation 28,177 · Xbox 15,918 · Other 14,185 · Legacy 4,120 · Accessories 110.
+- **Câu hỏi còn mở cho E:** `Video Games - Xbox 360 Kinect` (37 review trong SEQ) đang vào Other; có chuyển sang Xbox không?
 
 ## Kết quả preprocess (2026-12-02, config mặc định, seed 42)
 
@@ -96,5 +101,18 @@ Lệnh: `java -Xmx512m -jar target/datamining.jar preprocess --raw data/raw/Vide
 - Cleaning: 4,624,615 → 4,570,962 bản ghi sạch; chỉ loại 53,653 bản ghi trùng khóa (các luật khác loại 0).
 - CLS: 20,000 bản ghi lấy ngẫu nhiên → train 16,000 (Positive 11,929 / NonPositive 4,071), test 4,000 (2,982 / 1,018). Tỷ lệ Positive ≈ 74.6%, giữ phân bố tự nhiên.
 - SEQ: 114,872 user có ≥ 5 review sạch; chọn 5,000 user, 44,375 review. Mọi `parent_asin` đều có metadata.
-- `platform_group` của SEQ (bảng đề xuất): Legacy 20,039 (45%) · PC 9,480 · PlayStation 4,668 · Nintendo 4,069 · Xbox 3,869 · Other 2,226 · Accessories 24. **Gửi E:** Legacy chiếm gần một nửa vì máy đời cũ của mọi hãng đều vào `Legacy`; nếu E chọn tách Legacy theo hãng (câu hỏi 2 ở trên) thì phân bố sẽ khác hẳn.
+- `platform_group` của SEQ (bảng của E): Nintendo 12,226 · PlayStation 12,055 · PC 9,405 · Xbox 7,931 · Other 2,000 · Legacy 734 · Accessories 24. Khớp chính xác với phép tính độc lập bằng Python. (Bảng đề xuất cũ cho Legacy 20,039 = 45%.)
+- Other 2,000 gồm: `categories` rỗng 1,201 · Game Genre of the Month 294 · Virtual Reality 76 · còn lại là danh mục khuyến mãi/nhà phát hành (Kids and Family 49, Value Games 77, Disney 41, Xbox 360 Kinect 37, ...).
+
+### File giao cho C, D, E (B-6)
+
+Sinh ở `output/data/` (không commit), từ thư mục gốc project, config mặc định, seed 42. Ai chạy lại lệnh trên cũng phải ra đúng checksum này; khác là sai phiên bản code hoặc file raw.
+
+| File | Cho ai | Byte | SHA-256 |
+| --- | --- | --- | --- |
+| `train.arff` | C, D | 5,453,541 | `093265a695b5422de1fc7dd4913876c78a60b6168732b8d50588d70ee304a7ea` |
+| `test.arff` | C, D | 1,442,012 | `b8a17898fdb451625de8d9335dc6f4583c0580832294c7f6deda7b3e5d9f58d4` |
+| `seq_reviews.jsonl` | E | 6,019,792 | `a8c57e2dcd77b439e699376edc292fdf591acfebff622f78fb5114baa082b4d2` |
+
+`seq_reviews.jsonl` sinh theo bảng `platform_group` của E (`E-2026-12-02`); đổi bảng thì sinh lại và cập nhật checksum. `train.arff`/`test.arff` không phụ thuộc bảng này (checksum không đổi sau khi áp bảng của E).
 

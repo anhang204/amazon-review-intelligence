@@ -6,7 +6,7 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh** (35 test qua, jar chạy, mã thoát đúng). Mọi lệnh cần module của B–E vẫn dừng ở mã 3 vì B–E chưa có code. Số liệu và bằng chứng: `PROGRESS.md`; từng việc: `TASKS.md`.
 
-**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** `ari.data` đủ `profile` và `preprocess` (B-3, B-4 xong, 76 test). Còn: B-5 chốt `platform_group` với E (đang dùng bảng đề xuất, Legacy chiếm 45% SEQ), B-6 gửi `train.arff`/`test.arff` thật cho C, D. Xem `TASKS.md`.
+**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** `ari.data` đủ `profile` và `preprocess` (76 test); `platform_group` theo bảng E chốt (B-5); dữ liệu thật ở `output/data/`, checksum trong `data/data_sources.md`. Còn: B-7 phần report dữ liệu/EDA; B-8 hỏi nhóm ai tạo `sequences.txt`; hỏi E về `Xbox 360 Kinect`. Xem `TASKS.md`.
 
 ## Làm gì tiếp (theo thứ tự)
 

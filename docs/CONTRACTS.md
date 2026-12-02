@@ -57,7 +57,7 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 
 - Mỗi dòng đúng một object, khóa theo thứ tự trên; file sắp theo `user_id` rồi `timestamp` (cùng timestamp thì theo `parent_asin`). Mỗi user có ≥ `data.seqMinReviewsPerUser` review sạch.
 - Chưa cắt theo `sequence.maxEvents`/`minEvents`: việc đó thuộc sequence builder của E.
-- `platform_group` hiện dùng bảng **đề xuất** của B (`data/data_sources.md`, cài ở `ari.data.PlatformMapper`); `seq_manifest.json` ghi `platform_mapping` để biết bảng nào đã dùng.
+- `platform_group` theo bảng E chốt ngày 2026-12-02, ghi ở `data/data_sources.md` mục "platform_group (E chốt)" (chưa có `docs/SEQUENCE_DESIGN.md`), cài ở `ari.data.PlatformMapper`; `seq_manifest.json` ghi `platform_mapping` để biết bảng nào đã dùng.
 
 ## sequences.txt và token_map.csv (E tạo)
 

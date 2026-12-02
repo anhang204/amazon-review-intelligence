@@ -211,9 +211,10 @@ class PreprocessorTest {
         assertTrue(perUser.values().stream().allMatch(n -> n >= 5));
         assertEquals(60, groups.get("PlayStation"));
         assertEquals(58, groups.get("Xbox"));
-        assertEquals(26, groups.get("Nintendo"));
+        // 26 Nintendo Switch + 23 Legacy Systems > Nintendo Systems (luật của E)
+        assertEquals(49, groups.get("Nintendo"));
         assertEquals(21, groups.get("PC"));
-        assertEquals(23, groups.get("Legacy"));
+        assertEquals(null, groups.get("Legacy"));
         assertEquals(51, groups.get("Other"));   // gồm 27 review của 3 sản phẩm không có metadata
     }
 
@@ -226,7 +227,9 @@ class PreprocessorTest {
         assertEquals(40, m.get("users").asLong());
         assertEquals(27, m.get("metadata_products").asLong());
         assertEquals(0, m.at("/platform_group_counts/Accessories").asLong());
-        assertTrue(m.get("platform_mapping").asText().contains("pending"));
+        assertTrue(m.get("platform_mapping").asText().contains("member E"));
+        assertEquals(0, m.at("/platform_group_counts/Legacy").asLong());
+        assertEquals(49, m.at("/platform_group_counts/Nintendo").asLong());
         String f = m.get("filters").toString();
         assertTrue(f.contains("-> Other: 27 reviews"), f);
         assertTrue(f.contains(">= data.seqMinReviewsPerUser=5 clean reviews: 40 users"), f);
