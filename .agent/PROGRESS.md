@@ -44,3 +44,13 @@ Kiểm thử: `bash scripts/verify.sh` → `VERIFY OK`; `python scripts/test_gua
 Không đổi: code trong `src/`, `pom.xml`, `config/`, contract. 
 
 Việc tiếp theo: xem `HANDOFF.md`.
+
+### 2026-12-02 — Người B (nhánh TaskB-Hann), máy macOS
+
+Phase 1 Task B: tải Video_Games (review 814,206,092 byte, 4,624,615 dòng; meta 103,096,082 byte, 137,269 dòng; `gzip -t` qua), đo schema, timestamp là epoch millisecond; ghi `data/data_sources.md` (đề xuất `platform_group` chờ E chốt).
+
+Harness: `guard.py` đọc vai trò từ `ARI_ROLE` (mặc định A, hành vi cũ giữ nguyên); máy B đặt `ARI_ROLE=B` và `python3` trong `.claude/settings.local.json` (không commit). `scripts/test_guard.py` thêm 6 ca theo vai trò.
+
+Kiểm thử: `python3 scripts/test_guard.py` → `GUARD OK` (25 ca); `mvn -B clean verify` với Maven 3.10.2 + JDK 27 (Homebrew) → 35 test, 0 lỗi, `BUILD SUCCESS`, jar chạy `--help`.
+
+Việc tiếp theo: Phase 2 Task B — tạo `ari.data`, đọc streaming JSONL.gz bằng Jackson.
