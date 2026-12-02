@@ -102,7 +102,7 @@ final class DataProfiler {
         if (title.isBlank() && text.isBlank()) {
             emptyTitleAndText++;
         }
-        long tokens = countTokens(title) + countTokens(text);
+        long tokens = ReviewCleaner.tokenCount(ReviewCleaner.cleanText(text));   // = text_length (CLS không dùng title)
         tokenCount++;
         tokenSum += tokens;
         tokenMin = Math.min(tokenMin, tokens);
@@ -162,7 +162,7 @@ final class DataProfiler {
         label.put("NonPositive", nonPositive);
 
         ObjectNode tok = root.putObject("reviewTextTokens");
-        tok.put("definition", "whitespace tokens of title + text");
+        tok.put("definition", "tokens of cleaned text without title, same as ARFF text_length");
         tok.put("emptyTitleAndText", emptyTitleAndText);
         if (tokenCount > 0) {
             tok.put("min", tokenMin);
@@ -251,19 +251,5 @@ final class DataProfiler {
 
     private static String textOrEmpty(JsonNode v) {
         return v != null && v.isTextual() ? v.asText() : "";
-    }
-
-    /** Số token tách theo khoảng trắng, không cấp phát mảng như String.split. */
-    static long countTokens(String s) {
-        long n = 0;
-        boolean inToken = false;
-        for (int i = 0; i < s.length(); i++) {
-            boolean ws = Character.isWhitespace(s.charAt(i));
-            if (!ws && !inToken) {
-                n++;
-            }
-            inToken = !ws;
-        }
-        return n;
     }
 }

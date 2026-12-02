@@ -36,7 +36,7 @@ Missing value và kiểu lệch trên **toàn bộ** file đo bằng `profile` (
 
 - 4,624,615 dòng, 0 dòng JSON hỏng, 0 trường thiếu hoặc sai kiểu ở cả 10 trường.
 - Rating: 1★ 589,519 · 2★ 249,878 · 3★ 340,086 · 4★ 617,251 · 5★ 2,827,881 → Positive 3,445,132 (74.5%), NonPositive 1,179,483.
-- Token title + text: min 1, trung vị 29, p90 134, p99 543, max 5,995, trung bình 60.79; không có review rỗng.
+- Token của `text` đã làm sạch (= `text_length`, không title): min 0, trung vị 24, p90 127, p99 530, max 5,931, trung bình 56.24. Không review nào rỗng cả title lẫn text; 3,618 review có `text` rỗng (chỉ có title).
 - Timestamp: 1998-11-17 → 2023-09-12, không có giá trị ngoài 1996–2023.
 - 2,766,656 user; 117,742 user có ≥ 5 review (tổng 1,030,529 review), nhiều nhất 664 review/user.
 - 53,653 bản ghi trùng khóa `user_id + parent_asin + timestamp`.
@@ -99,7 +99,7 @@ Ghi chú:
 Lệnh: `java -Xmx512m -jar target/datamining.jar preprocess --raw data/raw/Video_Games.jsonl.gz --meta data/raw/meta_Video_Games.jsonl.gz` (60 giây, 2 lượt đọc raw). Chạy lại cho `train.arff` giống hệt từng byte.
 
 - Cleaning: 4,624,615 → 4,570,962 bản ghi sạch; chỉ loại 53,653 bản ghi trùng khóa (các luật khác loại 0).
-- CLS: 20,000 bản ghi lấy ngẫu nhiên → train 16,000 (Positive 11,929 / NonPositive 4,071), test 4,000 (2,982 / 1,018). Tỷ lệ Positive ≈ 74.6%, giữ phân bố tự nhiên.
+- CLS (sau leakage audit với C, 2026-12-02): `review_text` chỉ lấy `text`, bỏ title; loại thêm 3,564 review chỉ có title. Lấy mẫu phân tầng: 3,403,192 Positive + 1,164,206 NonPositive đủ điều kiện → 14,902 + 5,098. Train 16,000 (Positive 11,922 / NonPositive 4,078), test 4,000 (2,980 / 1,020). Số dòng bắt đầu bằng "N Stars": train 2,076 → 0, test 490 → 1 (dòng còn lại là người dùng tự gõ "Five Stars" vào text, giữ nguyên).
 - SEQ: 114,872 user có ≥ 5 review sạch; chọn 5,000 user, 44,375 review. Mọi `parent_asin` đều có metadata.
 - `platform_group` của SEQ (bảng của E): Nintendo 12,226 · PlayStation 12,055 · PC 9,405 · Xbox 7,931 · Other 2,000 · Legacy 734 · Accessories 24. Khớp chính xác với phép tính độc lập bằng Python. (Bảng đề xuất cũ cho Legacy 20,039 = 45%.)
 - Other 2,000 gồm: `categories` rỗng 1,201 · Game Genre of the Month 294 · Virtual Reality 76 · còn lại là danh mục khuyến mãi/nhà phát hành (Kids and Family 49, Value Games 77, Disney 41, Xbox 360 Kinect 37, ...).
@@ -110,9 +110,9 @@ Sinh ở `output/data/` (không commit), từ thư mục gốc project, config m
 
 | File | Cho ai | Byte | SHA-256 |
 | --- | --- | --- | --- |
-| `train.arff` | C, D | 5,453,541 | `093265a695b5422de1fc7dd4913876c78a60b6168732b8d50588d70ee304a7ea` |
-| `test.arff` | C, D | 1,442,012 | `b8a17898fdb451625de8d9335dc6f4583c0580832294c7f6deda7b3e5d9f58d4` |
+| `train.arff` | C, D | 5,325,476 | `e777459d8fa6c85bfb82b92e4533852177bac32105093733f2c61e82b8329690` |
+| `test.arff` | C, D | 1,341,095 | `fe3783dc79562d4391cdbc14df187d1b08d2b92759192f7f5ae8974f0f881ebf` |
 | `seq_reviews.jsonl` | E | 6,019,792 | `a8c57e2dcd77b439e699376edc292fdf591acfebff622f78fb5114baa082b4d2` |
 
-`seq_reviews.jsonl` sinh theo bảng `platform_group` của E (`E-2026-12-02`); đổi bảng thì sinh lại và cập nhật checksum. `train.arff`/`test.arff` không phụ thuộc bảng này (checksum không đổi sau khi áp bảng của E).
+`seq_reviews.jsonl` sinh theo bảng `platform_group` của E (`E-2026-12-02`); đổi bảng thì sinh lại và cập nhật checksum. `train.arff`/`test.arff` không phụ thuộc bảng này. Bản ARFF ngày 2026-12-02 sau leakage audit (text không title, lấy mẫu phân tầng) **thay thế** bản đầu tiên (`093265a6…`/`b8a17898…`); C, D phải dùng bản mới.
 

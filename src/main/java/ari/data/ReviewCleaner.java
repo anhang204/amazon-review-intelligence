@@ -39,16 +39,21 @@ final class ReviewCleaner {
         final long timestamp;
         final double rating;
         final boolean verifiedPurchase;
-        final String reviewText;
+        /**
+         * review_text của CLS: chỉ trường {@code text} đã làm sạch, KHÔNG có title, vì
+         * title tự sinh kiểu "Five Stars"/"One Star" làm lộ rating (leakage audit với C,
+         * 2026-12-02). Có thể rỗng nếu review chỉ có title; CLS bỏ các bản ghi đó.
+         */
+        final String clsText;
 
         Review(String userId, String parentAsin, long timestamp, double rating,
-               boolean verifiedPurchase, String reviewText) {
+               boolean verifiedPurchase, String clsText) {
             this.userId = userId;
             this.parentAsin = parentAsin;
             this.timestamp = timestamp;
             this.rating = rating;
             this.verifiedPurchase = verifiedPurchase;
-            this.reviewText = reviewText;
+            this.clsText = clsText;
         }
 
         /** Nhãn theo CONTRACTS: rating ≥ 4 là Positive. */
@@ -89,8 +94,9 @@ final class ReviewCleaner {
         if (t < DataProfiler.TS_MIN || t >= DataProfiler.TS_MAX_EXCLUSIVE) {
             return drop(Drop.TIMESTAMP_OUT_OF_RANGE);
         }
-        String text = reviewText(textOrEmpty(r.get("title")), textOrEmpty(r.get("text")));
-        if (text.isEmpty()) {
+        // Luật chung (cả SEQ): loại khi cả title lẫn text đều rỗng sau làm sạch.
+        String text = cleanText(textOrEmpty(r.get("text")));
+        if (text.isEmpty() && cleanText(textOrEmpty(r.get("title"))).isEmpty()) {
             return drop(Drop.EMPTY_TEXT);
         }
         String key = user.asText() + '\u0000' + parent.asText() + '\u0000' + t;
@@ -115,12 +121,11 @@ final class ReviewCleaner {
     }
 
     /**
-     * review_text = title + " " + text, bỏ thẻ {@code <br>}, giải mã entity HTML,
-     * bỏ ký tự điều khiển, gộp mọi khoảng trắng thành một dấu cách và trim
-     * (giống {@code " ".join((title + " " + text).split())} của scripts/make_fixtures.py).
+     * Làm sạch một chuỗi: bỏ thẻ {@code <br>}, giải mã entity HTML, bỏ ký tự điều khiển,
+     * gộp mọi khoảng trắng thành một dấu cách và trim (khi không có HTML thì giống
+     * {@code " ".join(s.split())} của Python).
      */
-    static String reviewText(String title, String text) {
-        String s = title + " " + text;
+    static String cleanText(String s) {
         if (s.indexOf('<') >= 0) {
             s = BR.matcher(s).replaceAll(" ");
         }

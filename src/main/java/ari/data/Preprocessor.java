@@ -103,13 +103,18 @@ final class Preprocessor {
         log.accept("preprocess: pass 1 (clean + count reviews per user) " + source);
         ReviewCleaner pass1 = new ReviewCleaner();
         LongIntCounter perUser = new LongIntCounter(1 << 20);
+        long[] clsEligible = new long[2];   // [Positive, NonPositive] có text (không title) khác rỗng
         JsonlReader.Stats read1 = new JsonlReader(log).read(raw, (rec, line) -> {
             ReviewCleaner.Review r = pass1.clean(rec);
             if (r != null) {
                 perUser.increment(LongIntCounter.hash64(r.userId));
+                if (!r.clsText.isEmpty()) {
+                    clsEligible[r.positive() ? 0 : 1]++;
+                }
             }
             progress("pass 1", line);
         });
+        int[] quota = stratifiedQuota(clsEligible[0], clsEligible[1], cfg.clsSize);
 
         // ---- chọn user cho SEQ
         long[] eligible = perUser.keysWithCountAtLeast(cfg.seqMinReviewsPerUser);
@@ -124,9 +129,9 @@ final class Preprocessor {
         // ---- lượt 2: CLS reservoir + gom SEQ
         log.accept("preprocess: pass 2 (clean + sample CLS + collect SEQ)");
         ReviewCleaner pass2 = new ReviewCleaner();
-        List<ReviewCleaner.Review> reservoir = new ArrayList<>(Math.min(cfg.clsSize, 1 << 20));
-        Random reservoirRng = new Random(seed);
-        long[] cleanSeen = {0};
+        // Mỗi nhãn một reservoir với hạn mức theo tỷ lệ nhãn thật → lấy mẫu phân tầng chính xác.
+        Reservoir posSample = new Reservoir(quota[0], new Random(seed));
+        Reservoir negSample = new Reservoir(quota[1], new Random(seed + 1));
         List<SeqRow> seqRows = new ArrayList<>();
         JsonlReader.Stats read2 = new JsonlReader().read(raw, (rec, line) -> {
             progress("pass 2", line);
@@ -134,39 +139,72 @@ final class Preprocessor {
             if (r == null) {
                 return;
             }
-            long i = cleanSeen[0]++;
-            if (i < cfg.clsSize) {
-                reservoir.add(r);
-            } else {
-                long j = (long) (reservoirRng.nextDouble() * (i + 1));
-                if (j < cfg.clsSize) {
-                    reservoir.set((int) j, r);
-                }
+            if (!r.clsText.isEmpty()) {
+                (r.positive() ? posSample : negSample).offer(r);
             }
             if (chosenSet.get(LongIntCounter.hash64(r.userId)) > 0) {
                 seqRows.add(new SeqRow(r));
             }
         });
-        if (read2.totalLines() != read1.totalLines() || pass2.kept() != pass1.kept()) {
+        if (read2.totalLines() != read1.totalLines() || pass2.kept() != pass1.kept()
+                || posSample.seen != clsEligible[0] || negSample.seen != clsEligible[1]) {
             throw AppException.runtime("Input file changed between pass 1 and pass 2: " + raw, null);
         }
-        if (reservoir.size() < 2) {
-            throw AppException.badInput("Too few clean records for CLS in " + raw + ": " + reservoir.size());
+        if (posSample.items.size() + negSample.items.size() < 2) {
+            throw AppException.badInput("Too few clean records with text for CLS in " + raw + ": "
+                    + (posSample.items.size() + negSample.items.size()));
         }
 
-        writeCls(reservoir, pass1, read1, source, dataDir);
+        writeCls(posSample.items, negSample.items, clsEligible, pass1, read1, source, dataDir);
         writeSeq(seqRows, eligible.length, chosen.length, pass1, read1, source, metadata, dataDir);
     }
 
     // ------------------------------------------------------------------ CLS
 
-    private void writeCls(List<ReviewCleaner.Review> sample, ReviewCleaner cleaner, JsonlReader.Stats read,
-                          String source, Path dataDir) {
-        List<ReviewCleaner.Review> pos = new ArrayList<>();
-        List<ReviewCleaner.Review> neg = new ArrayList<>();
-        for (ReviewCleaner.Review r : sample) {
-            (r.positive() ? pos : neg).add(r);
+    /** Reservoir sampling (Algorithm R) cố định dung lượng. */
+    private static final class Reservoir {
+        final int capacity;
+        final Random rng;
+        final List<ReviewCleaner.Review> items;
+        long seen;
+
+        Reservoir(int capacity, Random rng) {
+            this.capacity = capacity;
+            this.rng = rng;
+            this.items = new ArrayList<>(Math.min(capacity, 1 << 20));
         }
+
+        void offer(ReviewCleaner.Review r) {
+            long i = seen++;
+            if (i < capacity) {
+                items.add(r);
+            } else {
+                long j = (long) (rng.nextDouble() * (i + 1));
+                if (j < capacity) {
+                    items.set((int) j, r);
+                }
+            }
+        }
+    }
+
+    /**
+     * Hạn mức [Positive, NonPositive] cho mẫu {@code size} bản ghi, giữ đúng tỷ lệ nhãn
+     * của tập đủ điều kiện. Đủ điều kiện ít hơn {@code size} thì lấy hết.
+     */
+    static int[] stratifiedQuota(long pos, long neg, int size) {
+        long total = pos + neg;
+        if (total <= size) {
+            return new int[] {(int) pos, (int) neg};
+        }
+        int qPos = (int) Math.round((double) size * pos / total);
+        qPos = (int) Math.min(qPos, pos);
+        int qNeg = (int) Math.min(size - qPos, neg);
+        return new int[] {qPos, qNeg};
+    }
+
+    private void writeCls(List<ReviewCleaner.Review> pos, List<ReviewCleaner.Review> neg, long[] eligible,
+                          ReviewCleaner cleaner, JsonlReader.Stats read, String source, Path dataDir) {
+        int sampleSize = pos.size() + neg.size();
         Random rng = new Random(seed);
         List<ReviewCleaner.Review> train = new ArrayList<>();
         List<ReviewCleaner.Review> test = new ArrayList<>();
@@ -187,11 +225,15 @@ final class Preprocessor {
 
         ObjectNode m = manifest("CLS", source, read, cleaner);
         ArrayNode filters = (ArrayNode) m.get("filters");
-        filters.add("uniform random sample (reservoir, seed=" + seed + ") of data.clsSize=" + cfg.clsSize
-                + " from " + cleaner.kept() + " clean records: " + sample.size());
+        filters.add("review_text uses text only, title dropped (auto titles like 'Five Stars' leak the rating);"
+                + " drop records whose cleaned text is empty (CLS only): "
+                + (cleaner.kept() - eligible[0] - eligible[1]));
+        filters.add("stratified random sample by label (reservoir per label, seed=" + seed + "), data.clsSize="
+                + cfg.clsSize + " from " + eligible[0] + " Positive + " + eligible[1] + " NonPositive: "
+                + pos.size() + " Positive + " + neg.size() + " NonPositive");
         filters.add("stratified train/test split by label, data.testRatio=" + cfg.testRatio
                 + ": train " + train.size() + ", test " + test.size());
-        m.put("records_after", sample.size());
+        m.put("records_after", sampleSize);
         m.put("train_records", train.size());
         m.put("test_records", test.size());
         ObjectNode labels = m.putObject("label_counts");
@@ -215,9 +257,9 @@ final class Preprocessor {
         data.setClassIndex(data.numAttributes() - 1);
         for (ReviewCleaner.Review r : rows) {
             double[] v = new double[4];
-            v[0] = data.attribute(0).addStringValue(r.reviewText);
+            v[0] = data.attribute(0).addStringValue(r.clsText);
             v[1] = r.verifiedPurchase ? 0 : 1;
-            v[2] = ReviewCleaner.tokenCount(r.reviewText);
+            v[2] = ReviewCleaner.tokenCount(r.clsText);
             v[3] = r.positive() ? 0 : 1;
             data.add(new DenseInstance(1.0, v));
         }

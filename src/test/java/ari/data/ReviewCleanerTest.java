@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -20,21 +21,38 @@ class ReviewCleanerTest {
             + " \"parent_asin\": \"P\", \"timestamp\": 1500000000000, \"verified_purchase\": true}";
 
     @Test
-    void reviewTextRemovesBrDecodesEntitiesAndCollapsesSpace() {
-        assertEquals("Great game Loved it",
-                ReviewCleaner.reviewText("  Great  game ", "<br />Loved<BR>it\n"));
+    void cleanTextRemovesBrDecodesEntitiesAndCollapsesSpace() {
+        assertEquals("Great game Loved it", ReviewCleaner.cleanText("  Great  game <br />Loved<BR>it\n"));
         assertEquals("He said \"wow\" & left <3 'ok'",
-                ReviewCleaner.reviewText("He said &#34;wow&quot;", "&amp; left &lt;3 &#x27;ok&#39;"));
-        assertEquals("café &unknown;", ReviewCleaner.reviewText("caf&#233;", "&unknown;"));
-        assertEquals("a b", ReviewCleaner.reviewText("a \u0001", "\tb"));
-        assertEquals("", ReviewCleaner.reviewText(" ", "<br/><br />&nbsp;"));
+                ReviewCleaner.cleanText("He said &#34;wow&quot; &amp; left &lt;3 &#x27;ok&#39;"));
+        assertEquals("café &unknown;", ReviewCleaner.cleanText("caf&#233; &unknown;"));
+        assertEquals("a b", ReviewCleaner.cleanText("a \u0001 \tb"));
+        assertEquals("", ReviewCleaner.cleanText(" <br/><br />&nbsp;"));
     }
 
     @Test
     void tokenCountMatchesWhitespaceSplit() {
         assertEquals(0, ReviewCleaner.tokenCount(""));
         assertEquals(1, ReviewCleaner.tokenCount("one"));
-        assertEquals(3, ReviewCleaner.tokenCount(ReviewCleaner.reviewText(" a  b ", "c ")));
+        assertEquals(3, ReviewCleaner.tokenCount(ReviewCleaner.cleanText(" a  b c ")));
+    }
+
+    @Test
+    void clsTextHasNoTitle() throws Exception {
+        ReviewCleaner.Review r = new ReviewCleaner().clean(rec(OK.replace("\"T\"", "\"Five Stars\"")));
+        assertEquals("x", r.clsText);
+        // Chỉ có title: vẫn sạch theo luật chung (SEQ dùng được) nhưng clsText rỗng
+        ReviewCleaner.Review titleOnly = new ReviewCleaner().clean(rec(OK.replace("\"x\"", "\"<br />\"")));
+        assertNotNull(titleOnly);
+        assertEquals("", titleOnly.clsText);
+    }
+
+    @Test
+    void stratifiedQuotaKeepsLabelRatio() {
+        assertArrayEquals(new int[] {37, 13}, Preprocessor.stratifiedQuota(216, 79, 50));
+        assertArrayEquals(new int[] {216, 79}, Preprocessor.stratifiedQuota(216, 79, 20000));
+        assertArrayEquals(new int[] {14897, 5103}, Preprocessor.stratifiedQuota(3404000, 1166000, 20000));
+        assertArrayEquals(new int[] {0, 10}, Preprocessor.stratifiedQuota(0, 100, 10));
     }
 
     @Test

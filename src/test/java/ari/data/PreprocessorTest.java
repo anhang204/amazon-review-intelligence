@@ -80,10 +80,39 @@ class PreprocessorTest {
         return n;
     }
 
+    /**
+     * Cài lại độc lập, đơn giản, luật của scripts/make_fixtures.py (is_clean) nhưng
+     * review_text chỉ lấy text, không title: " ".join(text.split()).
+     */
+    private static List<String> expectedClsRows() throws IOException {
+        List<String> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String line : Files.readAllLines(RAW, StandardCharsets.UTF_8)) {
+            JsonNode r = MAPPER.readTree(line);
+            JsonNode ts = r.get("timestamp");
+            if (ts == null || ts.asLong() < 820454400000L || ts.asLong() >= 1704067200000L) {
+                continue;
+            }
+            if ((r.get("title").asText() + " " + r.get("text").asText()).trim().isEmpty()) {
+                continue;
+            }
+            if (!seen.add(r.get("user_id").asText() + "|" + r.get("parent_asin").asText() + "|" + ts.asLong())) {
+                continue;
+            }
+            String text = String.join(" ", r.get("text").asText().trim().split("\\s+"));
+            if (text.isEmpty()) {
+                continue;
+            }
+            out.add(text + "|" + r.get("verified_purchase").asBoolean() + "|" + text.split(" ").length + "|"
+                    + (r.get("rating").asDouble() >= 4 ? "Positive" : "NonPositive"));
+        }
+        return out;
+    }
+
     // ---- CLS --------------------------------------------------------------
 
     @Test
-    void clsMatchesPythonFixtureRowForRow() throws Exception {
+    void clsMatchesIndependentImplementationRowForRow() throws Exception {
         Path data = run("out", new AppConfig());
         Instances train = ArffData.load(data.resolve(Preprocessor.TRAIN_ARFF));   // đúng schema CONTRACTS
         Instances test = ArffData.load(data.resolve(Preprocessor.TEST_ARFF));
@@ -95,11 +124,53 @@ class PreprocessorTest {
 
         List<String> ours = rows(train);
         ours.addAll(rows(test));
-        List<String> python = rows(ArffData.load(Paths.get("fixtures/train.arff")));
-        python.addAll(rows(ArffData.load(Paths.get("fixtures/test.arff"))));
+        List<String> expected = expectedClsRows();
         Collections.sort(ours);
-        Collections.sort(python);
-        assertEquals(python, ours);
+        Collections.sort(expected);
+        assertEquals(expected, ours);
+    }
+
+    /** Mỗi dòng của ta = một dòng ARFF Python (title + text) bỏ phần title ở đầu. */
+    @Test
+    void clsRowsAreFixtureRowsWithoutTitle() throws Exception {
+        Path data = run("out", new AppConfig());
+        List<Instance> python = new ArrayList<>(ArffData.load(Paths.get("fixtures/train.arff")));
+        python.addAll(ArffData.load(Paths.get("fixtures/test.arff")));
+        assertEquals(295, python.size());
+        for (String f : Arrays.asList(Preprocessor.TRAIN_ARFF, Preprocessor.TEST_ARFF)) {
+            for (Instance ours : ArffData.load(data.resolve(f))) {
+                String text = ours.stringValue(0);
+                boolean found = python.stream().anyMatch(p -> p.stringValue(0).endsWith(" " + text)
+                        && p.stringValue(1).equals(ours.stringValue(1))
+                        && p.stringValue(3).equals(ours.stringValue(3))
+                        && p.value(2) > ours.value(2));
+                assertTrue(found, "no fixture row ends with: " + text);
+            }
+        }
+    }
+
+    @Test
+    void noAutoStarTitleLeaksIntoText() throws Exception {
+        // Title "Five Stars" ghép vào text sẽ làm lộ rating; CLS chỉ dùng text.
+        Path raw = tmp.resolve("stars.jsonl");
+        Files.write(raw, Arrays.asList(
+                "{\"rating\": 5.0, \"title\": \"Five Stars\", \"text\": \"great\", \"user_id\": \"U1\","
+                        + " \"parent_asin\": \"P1\", \"timestamp\": 1500000000000, \"verified_purchase\": true}",
+                "{\"rating\": 1.0, \"title\": \"One Star\", \"text\": \"bad game\", \"user_id\": \"U2\","
+                        + " \"parent_asin\": \"P2\", \"timestamp\": 1500000000000, \"verified_purchase\": false}",
+                "{\"rating\": 2.0, \"title\": \"Two Stars\", \"text\": \" \", \"user_id\": \"U3\","
+                        + " \"parent_asin\": \"P3\", \"timestamp\": 1500000000000, \"verified_purchase\": true}"),
+                StandardCharsets.UTF_8);
+        AppConfig c = new AppConfig();
+        c.data.testRatio = 0.5;
+        Path data = run("stars", raw, c);
+        List<String> all = rows(ArffData.load(data.resolve(Preprocessor.TRAIN_ARFF)));
+        all.addAll(rows(ArffData.load(data.resolve(Preprocessor.TEST_ARFF))));
+        Collections.sort(all);
+        assertEquals(Arrays.asList("bad game|false|2|NonPositive", "great|true|1|Positive"), all);
+        // Dòng chỉ có title vẫn sạch (không bị luật chung loại) nhưng bị loại khỏi CLS và có trong audit
+        String f = MAPPER.readTree(data.resolve(Preprocessor.CLS_MANIFEST).toFile()).get("filters").toString();
+        assertTrue(f.contains("drop records whose cleaned text is empty (CLS only): 1"), f);
     }
 
     @Test
@@ -133,12 +204,12 @@ class PreprocessorTest {
         Instances train = ArffData.load(data.resolve(Preprocessor.TRAIN_ARFF));
         Instances test = ArffData.load(data.resolve(Preprocessor.TEST_ARFF));
         assertEquals(50, train.numInstances() + test.numInstances());
-        int pos = count(train, "Positive") + count(test, "Positive");
-        int neg = 50 - pos;
-        assertEquals(Math.round(pos * 0.3) + Math.round(neg * 0.3), test.numInstances());
+        // Lấy mẫu phân tầng chính xác: round(50 * 216 / 295) = 37 Positive, 13 NonPositive
+        assertEquals(37, count(train, "Positive") + count(test, "Positive"));
+        assertEquals(13, count(train, "NonPositive") + count(test, "NonPositive"));
+        assertEquals(Math.round(37 * 0.3) + Math.round(13 * 0.3), test.numInstances());
 
-        Set<String> allClean = new HashSet<>(rows(ArffData.load(Paths.get("fixtures/train.arff"))));
-        allClean.addAll(rows(ArffData.load(Paths.get("fixtures/test.arff"))));
+        Set<String> allClean = new HashSet<>(expectedClsRows());
         for (String r : rows(train)) {
             assertTrue(allClean.contains(r), "not a clean record: " + r);
         }

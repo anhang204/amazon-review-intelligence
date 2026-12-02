@@ -74,13 +74,13 @@ class AmazonDataPipelineTest {
         // 1 bản sao + 2 dòng text rỗng chép từ review khác nên trùng khóa
         assertEquals(3, p.at("/duplicates/records").asLong());
 
-        // Token của title + text
+        // Token của text đã làm sạch, không title (= text_length)
         assertEquals(0, p.at("/reviewTextTokens/min").asLong());
-        assertEquals(15, p.at("/reviewTextTokens/max").asLong());
-        assertEquals(9.58, p.at("/reviewTextTokens/mean").asDouble(), 1e-9);   // 2874 / 300
-        assertEquals(9, p.at("/reviewTextTokens/p50").asLong());
-        assertEquals(13, p.at("/reviewTextTokens/p90").asLong());
-        assertEquals(14, p.at("/reviewTextTokens/p99").asLong());
+        assertEquals(13, p.at("/reviewTextTokens/max").asLong());
+        assertEquals(7.83, p.at("/reviewTextTokens/mean").asDouble(), 1e-9);   // 2349 / 300
+        assertEquals(8, p.at("/reviewTextTokens/p50").asLong());
+        assertEquals(11, p.at("/reviewTextTokens/p90").asLong());
+        assertEquals(12, p.at("/reviewTextTokens/p99").asLong());
 
         // User: 96 user; 40 user có >= 5 review (đủ cho subset SEQ), tổng 243 review
         assertEquals(96, p.at("/users/distinct").asLong());
@@ -129,7 +129,7 @@ class AmazonDataPipelineTest {
         assertEquals(2, p.at("/rating/invalid").asLong());   // "five" và 9.0
         assertEquals(1, p.at("/label/NonPositive").asLong());
         assertEquals(1, p.at("/users/distinct").asLong());
-        assertEquals(4, p.at("/reviewTextTokens/max").asLong());
+        assertEquals(3, p.at("/reviewTextTokens/max").asLong());   // "a b c", title không tính
         // Dòng lỗi được ghi vào run.log, không lộ nội dung
         String log = new String(Files.readAllBytes(tmp.resolve("out/logs/run.log")), StandardCharsets.UTF_8);
         assertTrue(log.contains("odd.jsonl line 2"), log);

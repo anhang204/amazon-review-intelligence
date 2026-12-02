@@ -6,7 +6,7 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh** (35 test qua, jar chạy, mã thoát đúng). Mọi lệnh cần module của B–E vẫn dừng ở mã 3 vì B–E chưa có code. Số liệu và bằng chứng: `PROGRESS.md`; từng việc: `TASKS.md`.
 
-**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** `ari.data` đủ `profile` và `preprocess` (76 test); `platform_group` theo bảng E chốt (B-5); dữ liệu thật ở `output/data/`, checksum trong `data/data_sources.md`. Còn: B-7 phần report dữ liệu/EDA; B-8 hỏi nhóm ai tạo `sequences.txt`; hỏi E về `Xbox 360 Kinect`. Xem `TASKS.md`.
+**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** `ari.data` đủ `profile` và `preprocess` (80 test). CLS đã sửa leakage (text không title) và lấy mẫu phân tầng (B-9, B-10); ARFF mới cần gửi lại C, D (checksum trong `data/data_sources.md`). Còn: B-7 report + EDA (làm sau cùng); B-8 hỏi nhóm ai tạo `sequences.txt`; hỏi E về `Xbox 360 Kinect`. Xem `TASKS.md`.
 
 ## Làm gì tiếp (theo thứ tự)
 
@@ -40,4 +40,4 @@ Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác
 bash scripts/verify.sh
 python scripts/test_guard.py
 ```
-Kỳ vọng hiện tại: `VERIFY OK` (76 test trên nhánh TaskB-Hann, `profile` mã 0; 35 test và `profile` mã 3 nếu chưa gộp `ari.data`; `run`/`mine` mã 3 do thiếu module) và `GUARD OK`. Khác đi nghĩa là tài liệu đã cũ hoặc B–E đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.
+Kỳ vọng hiện tại: `VERIFY OK` (80 test trên nhánh TaskB-Hann, `profile` mã 0; 35 test và `profile` mã 3 nếu chưa gộp `ari.data`; `run`/`mine` mã 3 do thiếu module) và `GUARD OK`. Khác đi nghĩa là tài liệu đã cũ hoặc B–E đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.

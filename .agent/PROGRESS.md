@@ -18,6 +18,16 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 6) — Người B: B-9 leakage + B-10 lấy mẫu phân tầng
+
+Phát hiện khi tick checklist Day 3: 2,076/16,000 dòng train bắt đầu bằng title tự sinh "One Star".."Five Stars", khớp nhãn 2,073/2,076. C đồng ý: CLS chỉ lấy text đã làm sạch.
+
+Đã làm: `ReviewCleaner` làm sạch title và text riêng (`cleanText`); `Review.clsText` = text không title; luật chung EMPTY_TEXT giữ nguyên (SEQ không đổi). `Preprocessor`: lượt 1 đếm bản ghi đủ điều kiện CLS mỗi nhãn, `stratifiedQuota`, reservoir riêng mỗi nhãn; loại riêng khỏi CLS bản ghi text rỗng (có audit). `DataProfiler` đo token của text đã làm sạch (= `text_length`). Test: thay so khớp với fixture Python bằng cài lại độc lập + kiểm mỗi dòng là dòng fixture bỏ title; thêm test leakage, quota.
+
+Kiểm thử: 80 test, 0 lỗi; `VERIFY OK`. Dữ liệu thật: CLS 14,902 Positive + 5,098 NonPositive, train 16,000 / test 4,000; loại 3,564 review chỉ có title; "N Stars" đầu dòng train 0, test 1 (người dùng tự gõ); chạy lại train/test/SEQ giống hệt; SEQ giống hệt bản trước. Checksum mới ở `data/data_sources.md`.
+
+Bẫy gặp: biến `J="java -jar ..."` rồi gọi `$J` trong zsh không tách từ → mã 127 và tưởng đã chạy; gọi lệnh đầy đủ.
+
 ### 2026-12-02 (tiếp 5) — Người B: B-5, bảng `platform_group` của E
 
 Đã làm: `PlatformMapper` theo quyết định của E (phụ kiện theo platform; Legacy > PlayStation/Nintendo/Xbox Systems theo hãng; Linux Games → PC; Mac → PC; VR → Other), thêm tầng luật `categories[2]` ưu tiên hơn `categories[1]`; thêm Online Game Services > PSN/Xbox Live/eShop theo nguyên tắc "platform cụ thể trước". Test bảng ánh xạ viết lại theo từng điểm E quyết; số kỳ vọng fixture tính lại bằng Python (Nintendo 49, Legacy 0).
