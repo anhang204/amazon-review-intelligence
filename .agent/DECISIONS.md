@@ -55,7 +55,7 @@ Các mục D-001 đến D-009 ghi lại quyết định **đã có sẵn trong c
 - Kiểm: `python scripts/test_guard.py` (19 ca).
 
 ## D-012 | Agent không chạy git ghi | Đã chốt (CLAUDE.md) 
-- Người dùng làm `git init`, commit, push. Repo hiện không phải git repository.
+- Người dùng làm mọi thao tác ghi (commit, push, tạo nhánh, gộp PR). Agent chỉ đọc (`status`, `diff`, `log`). Cập nhật 2026-12-02: repo đã là git repository, có remote trên GitHub.
 
 ## D-013 | Gom toàn bộ tài liệu agent vào thư mục `.agent/` | Đã chốt (theo yêu cầu người dùng) | 2026-12-01
 - Thay thế D-010 (bố cục `docs/context/` + `docs/state/` + `AGENTS.md` ở gốc, hiện sai nơi).
