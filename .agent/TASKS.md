@@ -4,6 +4,12 @@ Trạng thái hợp lệ: `Xong (đã xác minh)`, `Đã viết, chưa xác minh
 
 Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2026-12-01, gồm `mvn clean verify` và smoke test jar trong thư mục có dấu cách); **S** = `target/surefire-reports`: 35 test, 0 lỗi, 0 bỏ qua (2026-12-01, sau khi sửa A-12).
 
+## Day 1 — Người C
+
+| ID | Việc | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- |
+| C-01 | Pipeline text → feature và đăng ký `PipelineFactory` | Xong (đã xác minh) | `bash scripts/verify.sh`, 37 test qua, gồm `TextPipelineFactoryTest` trên fixture |
+
 ## Day 1 — Khung
 
 | ID | Việc | Trạng thái | Bằng chứng / ghi chú |

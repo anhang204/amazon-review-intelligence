@@ -28,6 +28,12 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-01 — Người C, pipeline text → feature
+
+Đối chiếu đầu phiên ở `ee39bb1`: `scripts/verify.sh` và `scripts/test_guard.py` chạy qua. Fixture, giao diện và cấu hình khớp contract. Bản này đã là repo Git.
+
+C-01 đăng ký `TextPipelineFactory` qua ServiceLoader. Weka học từ vựng TF-IDF từ phần train, xếp hạng bằng InfoGain và tùy cấu hình có thể cân bằng trọng số lớp. `bash scripts/verify.sh` báo `VERIFY OK`, 37 test qua. Test fixture kiểm tra từ vựng chỉ học từ train, ngưỡng thuộc tính và nhánh bật `ClassBalancer`.
+
 ### 2026-12-01 (tiếp) — Gom tài liệu về `.agent/`, sửa lỗi A-12
 
 Đã làm:
