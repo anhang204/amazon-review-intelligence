@@ -18,6 +18,21 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 3) — Người B: B-4, `DataPipeline.preprocess`
+
+Đã làm:
+- `ari.data.ReviewCleaner`: luật cleaning chung (trường bắt buộc → timestamp → text rỗng → trùng khóa), đếm theo lý do; làm sạch `review_text` (bỏ `<br>`, giải mã entity HTML, gộp khoảng trắng; giống `make_fixtures.py` khi không có HTML).
+- `ari.data.PlatformMapper`: `parent_asin` → `platform_group` theo bảng **đề xuất** (chờ E).
+- `ari.data.Preprocessor`: lượt 1 đếm review sạch mỗi user; chọn `seqUsers` user tất định theo seed; lượt 2 reservoir sampling CLS + gom SEQ; tách train/test phân tầng; ARFF qua `ArffSaver`; `seq_reviews.jsonl` sắp theo user, thời gian; 2 manifest có audit. Kiểm config `data.*` (sai → mã 1).
+- `LongIntCounter` thêm `get`, `keysWithCountAtLeast`.
+- Docs: `CONTRACTS.md` (ghi rõ manifest, cleaning, SEQ), `data/data_sources.md` (kết quả thật), `REQUIREMENTS.md` (R7, R8).
+
+Lỗi tìm thấy khi chạy thật và đã sửa: `seq_reviews.jsonl` có dấu cách đầu dòng từ dòng 2 (Jackson chèn root separator); test cũ không bắt được vì `readTree` bỏ qua khoảng trắng. Đã thêm kiểm tra mỗi dòng bắt đầu bằng `{"user_id":`.
+
+Kiểm thử: `mvn -B -q test` → 76 test, 0 lỗi, 0 bỏ qua; train + test xuất ra khớp từng dòng với `fixtures/train.arff` + `test.arff` của Python; `bash scripts/verify.sh` → `VERIFY OK`. Jar trên dữ liệu thật, `-Xmx512m`: 60.4 s, RSS 741 MB; 4,570,962 bản ghi sạch (loại 53,653 trùng); CLS 16,000/4,000; SEQ 5,000 user, 44,375 review; chạy lại `train.arff` giống hệt; `ArffData.load` nạp được cả hai ARFF.
+
+Việc tiếp theo: B-5 (chốt `platform_group` với E), B-6 (gửi ARFF thật cho C, D).
+
 ### 2026-12-02 (tiếp 2) — Người B: B-3, `DataPipeline.profile`
 
 Đã làm:

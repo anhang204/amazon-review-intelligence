@@ -34,7 +34,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | --- | --- | --- | --- |
 | A-20 | `run --train fixtures/train.arff --test fixtures/test.arff` bằng module thật | Bị chặn | Hiện thoát mã 3 `No Evaluator implementation yet` (V1) |
 | A-21 | `mine` bằng module thật (E) | Bị chặn | Hiện mã 3 `No SequenceMiner implementation yet` (V1) |
-| A-22 | `profile`/`preprocess` bằng module thật (B) | Đang làm | `profile` chạy thật, mã 0 (B-3); `preprocess` còn mã 3 (B-4) |
+| A-22 | `profile`/`preprocess` bằng module thật (B) | Xong (đã xác minh) | Cả hai mã 0 qua CLI (B-3, B-4; `PreprocessorTest.cliPreprocessWritesAllContractFiles`) |
 | A-23 | Test robustness CLI nếu gộp phát sinh lỗi | Chưa làm | Tùy kết quả A-20..22 |
 
 ## Day 3 — Đóng gói, freeze M2
@@ -63,4 +63,6 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | B-1 | Kiểm tra dataset Video_Games, `data/data_sources.md` | Xong (đã xác minh) | Commit `6180b60` |
 | B-2 | `ari.data.JsonlReader`: đọc streaming `.jsonl`/`.jsonl.gz`, nhận dạng gzip bằng magic bytes, đếm và bỏ qua dòng hỏng | Xong (đã xác minh) | `JsonlReaderTest` 17/17; `verify.sh` → `VERIFY OK`, tổng 52 test (2026-12-02) |
 | B-3 | `DataPipeline.profile` (`AmazonDataPipeline` + `DataProfiler` + `LongIntCounter`), đăng ký ServiceLoader, xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | 60 test, 0 lỗi; `verify.sh` → `VERIFY OK`, `profile` mã 0; dữ liệu thật 4,624,615 dòng trong 21 s, chạy được `-Xmx256m` (2026-12-02) |
-| B-4 | `DataPipeline.preprocess`: cleaning, subset CLS (ARFF) + SEQ, manifest | Chưa làm | Hiện ném mã 3 "not implemented yet". `platform_group` chờ E chốt |
+| B-4 | `DataPipeline.preprocess`: cleaning, subset CLS (ARFF) + SEQ, manifest | Xong (đã xác minh) | 76 test, 0 lỗi (CLS khớp từng dòng với fixture Python); `VERIFY OK`; dữ liệu thật 60 s, `-Xmx512m`, chạy lại giống hệt từng byte, ARFF qua `ArffData.load` (2026-12-02) |
+| B-5 | Chốt `platform_group` với E; đổi `PlatformMapper.RULES` + `MAPPING_VERSION` nếu E chọn khác | Bị chặn | Chờ E trả lời 3 câu hỏi trong `data/data_sources.md`; Legacy đang chiếm 45% SEQ |
+| B-6 | Sinh `train.arff`/`test.arff` thật cho C, D (mốc gộp 1) | Chưa làm | Lệnh trong `data/data_sources.md`, mục "Kết quả preprocess"; `output/` không commit, gửi file cho C, D |

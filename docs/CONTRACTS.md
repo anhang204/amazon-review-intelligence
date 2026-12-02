@@ -55,6 +55,10 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 
 `platform_group` ∈ {PlayStation, Xbox, Nintendo, PC, Legacy, Accessories, Other}; E chốt bảng ánh xạ cuối cùng trong `docs/SEQUENCE_DESIGN.md`. Kèm `<out>/data/seq_manifest.json`.
 
+- Mỗi dòng đúng một object, khóa theo thứ tự trên; file sắp theo `user_id` rồi `timestamp` (cùng timestamp thì theo `parent_asin`). Mỗi user có ≥ `data.seqMinReviewsPerUser` review sạch.
+- Chưa cắt theo `sequence.maxEvents`/`minEvents`: việc đó thuộc sequence builder của E.
+- `platform_group` hiện dùng bảng **đề xuất** của B (`data/data_sources.md`, cài ở `ari.data.PlatformMapper`); `seq_manifest.json` ghi `platform_mapping` để biết bảng nào đã dùng.
+
 ## sequences.txt và token_map.csv (E tạo)
 
 - `sequences.txt`: mỗi dòng một user, token số nguyên cách nhau bằng dấu cách, theo thứ tự thời gian. Dòng bắt đầu bằng `#` bị bỏ qua.
@@ -65,6 +69,11 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 ```json
 {"subset": "CLS", "seed": 42, "source": "Video_Games.jsonl", "filters": ["..."], "records_before": 0, "records_after": 0, "created": "ISO-8601"}
 ```
+
+- `records_before`: số dòng không rỗng của file raw. `records_after`: số bản ghi của subset (CLS: train + test; SEQ: số dòng `seq_reviews.jsonl`).
+- `filters`: mỗi bước lọc kèm số bản ghi bị loại hoặc giữ lại (audit). Cleaning chung cho hai subset, theo thứ tự, mỗi bản ghi chỉ tính vào lý do đầu tiên: JSON hỏng → thiếu/sai `rating` ∈ [1,5], `user_id`, `parent_asin`, `timestamp`, `verified_purchase` → timestamp ngoài [1996-01-01, 2024-01-01) UTC → title + text rỗng sau làm sạch → trùng `user_id + parent_asin + timestamp` (giữ bản đầu).
+- Khóa thêm (chỉ để đọc, không module nào phụ thuộc): CLS có `train_records`, `test_records`, `label_counts`; SEQ có `users`, `metadata_source`, `metadata_products`, `platform_mapping`, `platform_group_counts`.
+- Làm sạch `review_text`: bỏ thẻ `<br>`, giải mã entity HTML (`&#34;`, `&quot;`, `&amp;`...), gộp khoảng trắng. CLS lấy mẫu ngẫu nhiên `data.clsSize` bản ghi sạch (giữ phân bố nhãn tự nhiên), tách train/test phân tầng theo nhãn với `data.testRatio`. Cùng `seed` và cùng file raw cho ra file giống hệt từng byte.
 
 ## data_profile.json (B, lệnh `profile`)
 

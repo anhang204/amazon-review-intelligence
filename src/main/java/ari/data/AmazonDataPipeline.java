@@ -63,7 +63,10 @@ public final class AmazonDataPipeline implements DataPipeline {
 
     @Override
     public void preprocess(Path rawReviews, Path metadata, Path outDir, AppConfig config) throws Exception {
-        throw new AppException(ExitCode.RUNTIME_ERROR,
-                "DataPipeline.preprocess is not implemented yet (Task B); only 'profile' is available");
+        OutputLayout layout = new OutputLayout(outDir);
+        RunLog log = new RunLog(layout);
+        long started = System.currentTimeMillis();
+        new Preprocessor(config, log::line).run(rawReviews, metadata, layout.data());
+        log.line("preprocess: done in " + (System.currentTimeMillis() - started) + " ms -> " + layout.data());
     }
 }

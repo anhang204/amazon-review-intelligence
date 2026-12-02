@@ -53,6 +53,40 @@ final class LongIntCounter {
         return size;
     }
 
+    /** Giá trị đếm của {@code key}, 0 nếu chưa có. */
+    int get(long key) {
+        if (key == EMPTY) {
+            key = ZERO_KEY;
+        }
+        int i = slot(key);
+        while (keys[i] != EMPTY) {
+            if (keys[i] == key) {
+                return counts[i];
+            }
+            i = (i + 1) & mask;
+        }
+        return 0;
+    }
+
+    /** Các khóa có đếm ≥ {@code min}, đã sắp tăng dần (thứ tự tất định). */
+    long[] keysWithCountAtLeast(int min) {
+        int n = 0;
+        for (int i = 0; i < keys.length; i++) {
+            if (keys[i] != EMPTY && counts[i] >= min) {
+                n++;
+            }
+        }
+        long[] out = new long[n];
+        int j = 0;
+        for (int i = 0; i < keys.length; i++) {
+            if (keys[i] != EMPTY && counts[i] >= min) {
+                out[j++] = keys[i];
+            }
+        }
+        java.util.Arrays.sort(out);
+        return out;
+    }
+
     /** Gọi {@code action} với giá trị đếm của từng khóa (thứ tự không xác định). */
     void forEachCount(IntConsumer action) {
         for (int i = 0; i < keys.length; i++) {

@@ -88,3 +88,13 @@ Câu hỏi cần E quyết:
 1. Sản phẩm phụ kiện của một platform (ví dụ `Nintendo Switch > Accessories`) xếp vào platform (Nintendo) hay vào `Accessories`?
 2. Máy đời cũ của hãng lớn (ví dụ `Legacy Systems > PlayStation Systems > PlayStation 2`) xếp vào `Legacy` hay vào hãng (PlayStation)?
 3. `Mac` và `Virtual Reality` có gộp vào `PC` không?
+
+## Kết quả preprocess (2026-12-02, config mặc định, seed 42)
+
+Lệnh: `java -Xmx512m -jar target/datamining.jar preprocess --raw data/raw/Video_Games.jsonl.gz --meta data/raw/meta_Video_Games.jsonl.gz` (60 giây, 2 lượt đọc raw). Chạy lại cho `train.arff` giống hệt từng byte.
+
+- Cleaning: 4,624,615 → 4,570,962 bản ghi sạch; chỉ loại 53,653 bản ghi trùng khóa (các luật khác loại 0).
+- CLS: 20,000 bản ghi lấy ngẫu nhiên → train 16,000 (Positive 11,929 / NonPositive 4,071), test 4,000 (2,982 / 1,018). Tỷ lệ Positive ≈ 74.6%, giữ phân bố tự nhiên.
+- SEQ: 114,872 user có ≥ 5 review sạch; chọn 5,000 user, 44,375 review. Mọi `parent_asin` đều có metadata.
+- `platform_group` của SEQ (bảng đề xuất): Legacy 20,039 (45%) · PC 9,480 · PlayStation 4,668 · Nintendo 4,069 · Xbox 3,869 · Other 2,226 · Accessories 24. **Gửi E:** Legacy chiếm gần một nửa vì máy đời cũ của mọi hãng đều vào `Legacy`; nếu E chọn tách Legacy theo hãng (câu hỏi 2 ở trên) thì phân bố sẽ khác hẳn.
+

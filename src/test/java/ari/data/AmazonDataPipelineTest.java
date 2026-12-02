@@ -141,13 +141,6 @@ class AmazonDataPipelineTest {
         assertEquals(ExitCode.BAD_INPUT, e.exitCode());
     }
 
-    @Test
-    void preprocessNotImplementedYetIsRuntimeError() {
-        AppException e = assertThrows(AppException.class, () -> new AmazonDataPipeline()
-                .preprocess(FIXTURE, Paths.get("fixtures/meta.jsonl"), tmp, new AppConfig()));
-        assertEquals(ExitCode.RUNTIME_ERROR, e.exitCode());
-    }
-
     /** Thay cho CliTest.missingModuleIsRuntimeError: lệnh profile chạy thật qua ServiceLoader. */
     @Test
     void cliProfileUsesRegisteredPipeline() throws IOException {
