@@ -66,6 +66,25 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 {"subset": "CLS", "seed": 42, "source": "Video_Games.jsonl", "filters": ["..."], "records_before": 0, "records_after": 0, "created": "ISO-8601"}
 ```
 
+## data_profile.json (B, lệnh `profile`)
+
+`<out>/data/data_profile.json`, lượt đọc streaming đầu tiên trên file raw (`.jsonl` hoặc `.jsonl.gz`, nhận dạng gzip bằng magic bytes). Chỉ để EDA và report; không module nào khác đọc file này.
+
+| Khóa | Nội dung |
+| --- | --- |
+| `source`, `created` | Tên file raw (không có đường dẫn), thời điểm ISO-8601 |
+| `read` | `totalLines`, `validJsonRecords`, `malformedRecords` (JSON hỏng, bỏ qua), `emptyLines`, `invalidRecords` (JSON hợp lệ nhưng không phải object). Tổng bốn khóa sau = `totalLines` |
+| `records` | Số object được thống kê (= `read.validJsonRecords`) |
+| `fields.<tên>` | `expectedType`, `present`, `missing` (thiếu hoặc null), `wrongType` cho 10 trường review |
+| `rating` | `distribution` (giá trị trong [1,5] → số bản ghi), `invalid` |
+| `label` | `Positive`, `NonPositive` theo mục "Nhãn" |
+| `reviewTextTokens` | Số token (tách khoảng trắng) của title + text, cùng định nghĩa `text_length`: `min`, `max`, `mean`, `p50`, `p90`, `p99`, `emptyTitleAndText` |
+| `timestamp` | `min`, `max`, `minIso`, `maxIso`, `outOfRange1996to2023`, `byYear` |
+| `users` | `distinct`, `maxReviewsPerUser`, `reviewsPerUser` (1..50 và `>50`), `withAtLeastMinReviews` (`minReviews` = `data.seqMinReviewsPerUser`, `users`, `reviews`). Đếm qua hash 64-bit của `user_id` |
+| `duplicates` | `records`: số bản ghi trùng khóa `user_id + parent_asin + timestamp` với một bản ghi trước đó |
+
+Dòng JSON hỏng được ghi vào `<out>/logs/run.log` (số dòng, cột, loại lỗi; không ghi nội dung review). Lỗi mức file (không có, không có quyền, gzip hỏng/cụt) → mã 2.
+
 ## Config (A → tất cả)
 
 `config/config.json`, đọc bằng `ari.config.ConfigLoader` thành `ari.config.AppConfig`. Thêm khóa mới thì thêm field vào `AppConfig` **và** `config/config.json` (test `projectConfigMatchesDefaults` bắt hai nơi lệch nhau). Ghi đè từ dòng lệnh: `--set j48.minNumObj=10`, `--seed 7`.

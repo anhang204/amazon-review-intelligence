@@ -6,6 +6,8 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh** (35 test qua, jar chạy, mã thoát đúng). Mọi lệnh cần module của B–E vẫn dừng ở mã 3 vì B–E chưa có code. Số liệu và bằng chứng: `PROGRESS.md`; từng việc: `TASKS.md`.
 
+**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** đã có `ari.data`: `JsonlReader`, `DataProfiler`, `LongIntCounter`, `AmazonDataPipeline` (đăng ký ServiceLoader). `profile` chạy thật (mã 0); `preprocess` còn mã 3. `CliTest.missingModuleIsRuntimeError` đã xóa (A-13). Việc tiếp theo của B: B-4 trong `TASKS.md`.
+
 ## Làm gì tiếp (theo thứ tự)
 
 1. Chờ B–E. Khi có code của ai đó trong `src/main/java/ari/...`: chạy `bash scripts/verify.sh`, đối chiếu `META-INF/services`, rồi xử lý A-13/A-14/A-20..22.
@@ -15,7 +17,6 @@ Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác
 
 - `git init`, commit đầu, nhánh `develop`, push.
 - Gửi `docs/CONTRACTS.md` cho nhóm.
-- Xóa `CliTest.missingModuleIsRuntimeError` khi B đăng ký `DataPipeline` (agent được phép làm ngoại lệ này khi điều kiện thỏa).
 
 ## Lỗi và rủi ro tồn đọng
 
@@ -39,4 +40,4 @@ Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác
 bash scripts/verify.sh
 python scripts/test_guard.py
 ```
-Kỳ vọng hiện tại: `VERIFY OK` (35 test, `run`/`mine`/`profile` mã 3 do thiếu module) và `GUARD OK`. Khác đi nghĩa là tài liệu đã cũ hoặc B–E đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.
+Kỳ vọng hiện tại: `VERIFY OK` (60 test trên nhánh TaskB-Hann, `profile` mã 0; 35 test và `profile` mã 3 nếu chưa gộp `ari.data`; `run`/`mine` mã 3 do thiếu module) và `GUARD OK`. Khác đi nghĩa là tài liệu đã cũ hoặc B–E đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.

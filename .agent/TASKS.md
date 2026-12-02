@@ -25,7 +25,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
 | A-12 | **Lỗi (đã sửa):** `Cli.mine` ghi đè `sequence.minSupport`/`maxLength` sau khi `RunLog.start` đã ghi `config.used.json` | Xong (đã xác minh) | Sửa: `Cli.applyMineOverrides` gọi trong `execute()` trước `log.start`. Test mới `CliTest.mineWritesEffectiveOverridesToConfigUsed`. Bằng chứng: V1 + S (35 test, 0 lỗi) ngày 2026-12-01 |
-| A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Bị chặn | Chờ B đăng ký `DataPipeline`. Ngoại lệ duy nhất cho phép xóa test |
+| A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | B xóa khi đăng ký `AmazonDataPipeline` (B-3, nhánh TaskB-Hann); thay bằng `AmazonDataPipelineTest.cliProfileUsesRegisteredPipeline` |
 | A-14 | Kiểm `CliTest` khi C, D, E có module thật cùng module giả | Bị chặn | Chờ C, D, E. `Modules` lấy cài đặt đầu tiên; nếu cần, cho chọn theo system property (cần hỏi vì là đổi hành vi `ari.core`) |
 
 ## Day 2 — Gộp M1
@@ -34,7 +34,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | --- | --- | --- | --- |
 | A-20 | `run --train fixtures/train.arff --test fixtures/test.arff` bằng module thật | Bị chặn | Hiện thoát mã 3 `No Evaluator implementation yet` (V1) |
 | A-21 | `mine` bằng module thật (E) | Bị chặn | Hiện mã 3 `No SequenceMiner implementation yet` (V1) |
-| A-22 | `profile`/`preprocess` bằng module thật (B) | Bị chặn | Hiện mã 3 `No DataPipeline implementation yet` (V1) |
+| A-22 | `profile`/`preprocess` bằng module thật (B) | Đang làm | `profile` chạy thật, mã 0 (B-3); `preprocess` còn mã 3 (B-4) |
 | A-23 | Test robustness CLI nếu gộp phát sinh lỗi | Chưa làm | Tùy kết quả A-20..22 |
 
 ## Day 3 — Đóng gói, freeze M2
@@ -55,3 +55,12 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | A-41 | Clean-room test trên máy khác (Java đúng máy chấm) | Chưa làm | Chưa kiểm jar với Java 11 thật; máy này chỉ có JDK 21 |
 | A-42 | ZIP `MemberIDs_Names/` (không file raw) | Chưa làm | |
 | A-43 | Mock demo, nộp | Chưa làm | |
+
+## Task B (máy B, nhánh TaskB-Hann)
+
+| ID | Việc | Trạng thái | Ghi chú |
+| --- | --- | --- | --- |
+| B-1 | Kiểm tra dataset Video_Games, `data/data_sources.md` | Xong (đã xác minh) | Commit `6180b60` |
+| B-2 | `ari.data.JsonlReader`: đọc streaming `.jsonl`/`.jsonl.gz`, nhận dạng gzip bằng magic bytes, đếm và bỏ qua dòng hỏng | Xong (đã xác minh) | `JsonlReaderTest` 17/17; `verify.sh` → `VERIFY OK`, tổng 52 test (2026-12-02) |
+| B-3 | `DataPipeline.profile` (`AmazonDataPipeline` + `DataProfiler` + `LongIntCounter`), đăng ký ServiceLoader, xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | 60 test, 0 lỗi; `verify.sh` → `VERIFY OK`, `profile` mã 0; dữ liệu thật 4,624,615 dòng trong 21 s, chạy được `-Xmx256m` (2026-12-02) |
+| B-4 | `DataPipeline.preprocess`: cleaning, subset CLS (ARFF) + SEQ, manifest | Chưa làm | Hiện ném mã 3 "not implemented yet". `platform_group` chờ E chốt |

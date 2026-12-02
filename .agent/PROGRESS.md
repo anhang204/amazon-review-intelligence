@@ -18,6 +18,34 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 2) — Người B: B-3, `DataPipeline.profile`
+
+Đã làm:
+- `ari.data.AmazonDataPipeline` (cài đặt `DataPipeline`), đăng ký trong `META-INF/services/ari.core.DataPipeline`. `profile` = `JsonlReader` → `DataProfiler` → `<out>/data/data_profile.json`; dòng lỗi ghi vào `run.log`. `preprocess` ném mã 3 "not implemented yet".
+- `ari.data.DataProfiler`: thiếu/sai kiểu theo trường, rating/nhãn, token title+text (min/max/mean/p50/p90/p99), timestamp (min/max/ngoài 1996–2023/theo năm), phân bố review mỗi user, user có ≥ `seqMinReviewsPerUser` review, trùng `user_id+parent_asin+timestamp`.
+- `ari.data.LongIntCounter`: bảng đếm `long→int` bằng mảng nguyên thủy, khóa là hash 64-bit, để đếm hàng triệu user mà không giữ `String`.
+- Xóa `CliTest.missingModuleIsRuntimeError` (ngoại lệ được phép); thay bằng test CLI `profile` mã 0.
+- Schema `data_profile.json` ghi vào `docs/CONTRACTS.md`; số liệu thật ghi vào `data/data_sources.md`.
+
+Kiểm thử: `mvn -B -q test` → 60 test, 0 lỗi, 0 bỏ qua (số kỳ vọng trên fixture tính độc lập bằng Python); `bash scripts/verify.sh` → `VERIFY OK`, `profile` mã 0. Jar trên `data/raw/Video_Games.jsonl.gz`: 4,624,615 dòng, 0 hỏng, 21.4 s, RSS tối đa 436 MB; với `-Xmx256m` vẫn chạy, kết quả giống hệt (trừ `created`).
+
+Phát hiện: fixture có 3 bản ghi trùng khóa (không phải 1), vì 2 dòng text rỗng chép từ review khác. Dữ liệu thật có 53,653 bản ghi trùng khóa.
+
+Việc tiếp theo: B-4 (`preprocess`).
+
+### 2026-12-02 (tiếp) — Người B: Phase 2, `JsonlReader`
+
+Đã làm:
+- `src/main/java/ari/data/JsonlReader.java`: đọc từng dòng (BufferedReader 64 KB + Jackson), nhận dạng gzip bằng 2 byte `1F 8B` (không theo đuôi file), giải nén trên stream. Bộ đếm `totalLines`, `validJsonRecords`, `malformedRecords`, `emptyLines`, `invalidRecords` (JSON hợp lệ nhưng không phải object); luôn có tổng = totalLines. Log dòng lỗi qua `Consumer<String>`: chỉ ghi số dòng, cột, loại lỗi (cắt trước dấu nháy để không lộ nội dung), tối đa 100 dòng rồi một dòng tổng. Lỗi mức file (không có, thư mục, không có quyền, I/O, gzip hỏng/cụt) → `AppException` mã 2.
+- `src/test/java/ari/data/JsonlReaderTest.java`: 17 test.
+- Phát hiện: 5 bản ghi lỗi của `reviews_300.jsonl` là lỗi cleaning, **không** phải JSON hỏng; reader đọc fixture ra 300/300 object. Test JSON hỏng dùng file tạm.
+
+Kiểm thử: `mvn -B -q test -Dtest=JsonlReaderTest` → 17 chạy, 0 lỗi, 0 bỏ qua; `bash scripts/verify.sh` → `VERIFY OK`, tổng 52 test; `python3 scripts/test_guard.py` → `GUARD OK`.
+
+Không đổi: `ari.core`, `docs/CONTRACTS.md`, `META-INF/services`, `pom.xml`.
+
+Việc tiếp theo: B-3 (`DataPipeline.profile` dùng `JsonlReader`).
+
 ### 2026-12-01 (tiếp) — Gom tài liệu về `.agent/`, sửa lỗi A-12
 
 Đã làm:

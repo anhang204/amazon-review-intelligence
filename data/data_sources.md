@@ -32,7 +32,14 @@ File raw **không** đưa vào repo (`data/raw/` nằm trong `.gitignore`) và k
 | `helpful_vote` | number (int) | 10000/10000 | `0` | **Không** làm feature |
 | `verified_purchase` | boolean | 10000/10000 | `true` | → `verified_purchase` {true,false} |
 
-Missing value và kiểu lệch trên **toàn bộ** file sẽ được đo ở pass profiling (`data_profile.json`).
+Missing value và kiểu lệch trên **toàn bộ** file đo bằng `profile` (`data_profile.json`, 2026-12-02, 21 giây, chạy được với `-Xmx256m`):
+
+- 4,624,615 dòng, 0 dòng JSON hỏng, 0 trường thiếu hoặc sai kiểu ở cả 10 trường.
+- Rating: 1★ 589,519 · 2★ 249,878 · 3★ 340,086 · 4★ 617,251 · 5★ 2,827,881 → Positive 3,445,132 (74.5%), NonPositive 1,179,483.
+- Token title + text: min 1, trung vị 29, p90 134, p99 543, max 5,995, trung bình 60.79; không có review rỗng.
+- Timestamp: 1998-11-17 → 2023-09-12, không có giá trị ngoài 1996–2023.
+- 2,766,656 user; 117,742 user có ≥ 5 review (tổng 1,030,529 review), nhiều nhất 664 review/user.
+- 53,653 bản ghi trùng khóa `user_id + parent_asin + timestamp`.
 
 ### Timestamp
 
