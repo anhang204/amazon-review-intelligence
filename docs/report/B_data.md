@@ -107,5 +107,5 @@ Kiểm thử tự động: 80 test JUnit. Đáng chú ý nhất là test so kh�
 - Chỉ một danh mục (Video_Games); kết luận không tự động mở rộng sang danh mục khác.
 - Bỏ title làm mất một phần thông tin thật (title do người dùng tự viết, ví dụ "Disappointing"). Đây là cái giá có chủ đích để loại leakage, vì không phân biệt chắc chắn được title tự sinh với title tự viết.
 - Khóa trùng chỉ bắt bản ghi trùng tuyệt đối theo `(user_id, parent_asin, timestamp)`; review gần giống nhau (đăng lại, sai lệch vài giây) không bị loại.
-- 4,5% review SEQ thuộc Other, chủ yếu do `categories` rỗng (1,201 review). Hai luật còn chờ E xác nhận: dịch vụ online (PlayStation Network, Xbox Live, Nintendo eShop) xếp theo platform; `Video Games - Xbox 360 Kinect` (37 review) đang xếp vào Other.
+- 4,5% review SEQ thuộc Other, chủ yếu do `categories` rỗng (1,201 review); các review này không gắn được platform.
 - Đếm user dựa trên hash 64-bit; về lý thuyết hai user có thể trùng hash, nhưng xác suất không đáng kể (mục 2).

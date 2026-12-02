@@ -89,10 +89,12 @@ Bảng đề xuất ban đầu của B đã được thay bằng quyết định
 | Danh mục rỗng, chỉ có gốc, không khớp luật nào, hoặc không có metadata | Other |
 
 Ghi chú:
-- Luật Online Game Services là B áp nguyên tắc "platform cụ thể trước" của E (210 sản phẩm); E có thể bỏ.
+- Luật Online Game Services do B áp nguyên tắc "platform cụ thể trước" của E (210 sản phẩm); E giữ nguyên.
 - Nhiều platform: mỗi sản phẩm chỉ có một đường dẫn danh mục, và trên 137,269 sản phẩm không đường dẫn nào nhắc tới hai họ platform (kiểm bằng regex PlayStation/PS, Xbox, Nintendo/Wii/Game Boy/DS, PC/Mac/Linux). Không cần luật cho trường hợp này.
 - Phân bố theo sản phẩm (toàn bộ metadata): PC 38,867 · Nintendo 35,892 · PlayStation 28,177 · Xbox 15,918 · Other 14,185 · Legacy 4,120 · Accessories 110.
-- **Câu hỏi còn mở cho E:** `Video Games - Xbox 360 Kinect` (37 review trong SEQ) đang vào Other; có chuyển sang Xbox không?
+- E xác nhận ngày 2026-12-02: giữ nguyên bảng này, kể cả luật Online Game Services. `SEQUENCE_DESIGN.md` của E (mục 3.2) đã sửa cho khớp; bản nháp cũ (Accessories và Legacy ưu tiên trước platform) bị bỏ.
+- **Chưa chốt (E quyết):** `Video Games - Xbox 360 Kinect` (37 review trong SEQ) đang vào Other. Nếu chuyển sang Xbox: thêm luật vào `PlatformMapper`, chạy lại `preprocess`, cập nhật checksum `seq_reviews.jsonl` và hình B4.
+- Fixture: `fixtures/meta.jsonl` có 3 sản phẩm `["Video Games", "Accessories", ...]` (khác `Video Games Accessories` của dữ liệu thật) nên vào Other; `PreprocessorTest` kỳ vọng Accessories 0, Other 51 và đang qua.
 
 ## Kết quả preprocess (2026-12-02, config mặc định, seed 42)
 

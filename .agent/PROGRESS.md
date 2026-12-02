@@ -18,6 +18,14 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 8) — Người B: B-11, đối chiếu `SEQUENCE_DESIGN.md` của E
+
+Bản nháp đầu của E (mục 3.2: Legacy, Accessories ưu tiên trước platform, so chuỗi con ở mọi cấp) ngược bảng đã cài. Đo trên SEQ thật: theo nháp thì Legacy 45.2%, Accessories 22.9%, 29,468/44,375 review đổi nhóm. Người dùng hỏi lại E; E giữ bảng đã cài, gửi lại file với 3.2 khớp từng luật. Không đổi code, dữ liệu, checksum.
+
+Cập nhật: `data/data_sources.md` (E xác nhận; Kinect vẫn chưa chốt; ghi chú fixture `Accessories` → Other đã được `PreprocessorTest` xác nhận), `docs/report/B_data.md` mục Hạn chế (bỏ dòng "chờ E xác nhận").
+
+Sự cố git (người dùng đã xử lý): commit B-7 lúc đầu nằm trên nhánh `temp` thay vì `TaskB-Hann`; người dùng cherry-pick thành `456624b`. Commit `1b6c80f` bỏ `output/` khỏi `.gitignore` và commit dữ liệu, trái Tầng 3; đã báo người dùng, chưa thấy quyết định.
+
 ### 2026-12-02 (tiếp 7) — Người B: B-7 report + EDA, đóng B-8
 
 Đã làm: `scripts/eda_charts.py` (matplotlib, đọc `output/data`, không đọc raw) sinh 4 hình vào `docs/report/figures/`: B1 rating + tỷ lệ nhãn toàn bộ/train/test, B2 độ dài review theo nhãn, B3 độ dài sequence SEQ, B4 `platform_group`. Màu theo bảng chuẩn dataviz (Positive `#257de0`, NonPositive `#f47230`). Đã mở xem từng hình; sửa nhãn trục "50"/">50" bị đè ở B3. Viết `docs/report/B_data.md` (nguồn, pipeline, chất lượng raw, audit cleaning, leakage, subset CLS/SEQ, tái lập + checksum, hạn chế). B-8: nhóm xác nhận E tạo `sequences.txt`; sửa `.agent/PLAN.md`.
