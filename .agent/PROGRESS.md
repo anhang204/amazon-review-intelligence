@@ -18,6 +18,14 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-02 (tiếp 7) — Người B: B-7 report + EDA, đóng B-8
+
+Đã làm: `scripts/eda_charts.py` (matplotlib, đọc `output/data`, không đọc raw) sinh 4 hình vào `docs/report/figures/`: B1 rating + tỷ lệ nhãn toàn bộ/train/test, B2 độ dài review theo nhãn, B3 độ dài sequence SEQ, B4 `platform_group`. Màu theo bảng chuẩn dataviz (Positive `#257de0`, NonPositive `#f47230`). Đã mở xem từng hình; sửa nhãn trục "50"/">50" bị đè ở B3. Viết `docs/report/B_data.md` (nguồn, pipeline, chất lượng raw, audit cleaning, leakage, subset CLS/SEQ, tái lập + checksum, hạn chế). B-8: nhóm xác nhận E tạo `sequences.txt`; sửa `.agent/PLAN.md`.
+
+Kiểm: số liệu trong report đối chiếu bằng Python (user đúng 5 review 1,618 = 32%; 4 platform lớn 93.8%, đã sửa từ 93.9% do cộng số đã làm tròn). Máy không có matplotlib: cài vào venv trong thư mục tạm của phiên (không đụng Python hệ thống).
+
+Số liệu EDA: train `text_length` trung vị Positive 21 / NonPositive 37, p90 116 / 164; SEQ trung vị 6 review/user, p90 14, max 596, 31 user > 50.
+
 ### 2026-12-02 (tiếp 6) — Người B: B-9 leakage + B-10 lấy mẫu phân tầng
 
 Phát hiện khi tick checklist Day 3: 2,076/16,000 dòng train bắt đầu bằng title tự sinh "One Star".."Five Stars", khớp nhãn 2,073/2,076. C đồng ý: CLS chỉ lấy text đã làm sạch.

@@ -6,7 +6,7 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh** (35 test qua, jar chạy, mã thoát đúng). Mọi lệnh cần module của B–E vẫn dừng ở mã 3 vì B–E chưa có code. Số liệu và bằng chứng: `PROGRESS.md`; từng việc: `TASKS.md`.
 
-**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** `ari.data` đủ `profile` và `preprocess` (80 test). CLS đã sửa leakage (text không title) và lấy mẫu phân tầng (B-9, B-10); ARFF mới cần gửi lại C, D (checksum trong `data/data_sources.md`). Còn: B-7 report + EDA (làm sau cùng); B-8 hỏi nhóm ai tạo `sequences.txt`; hỏi E về `Xbox 360 Kinect`. Xem `TASKS.md`.
+**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** Task B xong phần code và report: `ari.data` (`profile`, `preprocess`, 80 test), dữ liệu thật ở `output/data/` (checksum trong `data/data_sources.md`), report `docs/report/B_data.md` + hình `docs/report/figures/` (sinh lại bằng `scripts/eda_charts.py`, cần matplotlib). Còn treo: E xác nhận luật Online Game Services và `Xbox 360 Kinect`; A ghép report. Xem `TASKS.md`.
 
 ## Làm gì tiếp (theo thứ tự)
 
